@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -24,12 +25,35 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		private int selectionStart = 0;
+		public int SelectionStart {
+			get {
+				return selectionStart;
+			}
+			set {
+				if (value < 0 || value >= Equation.Length) {
+					throw new InvalidOperationException();
+				}
+				selectionStart = value;
+				Invalidate();
+			}
+		}
+
+		private struct TextBounds {
+			public int Index;
+			public RectangleF Bounds;
+			public TextBounds(int index, RectangleF bounds) {
+				Index = index;
+				Bounds = bounds;
+			}
+		}
+
 		public EquationEditor() {
 			InitializeComponent();
 			SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.OptimizedDoubleBuffer, true);
 		}
 
-		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, bool draw) {
+		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, bool draw = true, List<TextBounds> textBounds = null) {
 
 			var bounds = new RectangleF(origin, SizeF.Empty);
 			var lastBounds = bounds;
@@ -59,11 +83,11 @@ namespace Sharp.EL9300 {
 
 									// Redraw the numerator
 									index = beforeEquationIndex;
-									Draw(graphics, new PointF(origin.X + (fractionSize.Width - beforeEquation.Width) / 2, origin.Y + (origin.Y - beforeEquation.Bottom)), ref index, draw);
+									Draw(graphics, new PointF(origin.X + (fractionSize.Width - beforeEquation.Width) / 2, origin.Y + (origin.Y - beforeEquation.Bottom)), ref index, draw, textBounds);
 
 									// Redraw the denominator
 									index = afterEquationIndex;
-									Draw(graphics, new PointF(origin.X + (fractionSize.Width - afterEquation.Width) / 2, origin.Y + (origin.Y - afterEquation.Top)), ref index, draw);
+									Draw(graphics, new PointF(origin.X + (fractionSize.Width - afterEquation.Width) / 2, origin.Y + (origin.Y - afterEquation.Top)), ref index, draw, textBounds);
 
 									// Draw the fraction line
 									if (draw) {
@@ -111,11 +135,11 @@ namespace Sharp.EL9300 {
 
 									// Redraw before the root
 									index = beforeEquationIndex;
-									Draw(graphics, new PointF(beforeEquation.X, origin.Y + raiseTheRoot), ref index, draw);
+									Draw(graphics, new PointF(beforeEquation.X, origin.Y + raiseTheRoot), ref index, draw, textBounds);
 
 									// Redraw after the root
 									index = afterEquationIndex;
-									Draw(graphics, new PointF(afterEquation.X, origin.Y), ref index, draw);
+									Draw(graphics, new PointF(afterEquation.X, origin.Y), ref index, draw, textBounds);
 
 									// Compute the outer root bounds
 									var rootBounds = RectangleF.Union(beforeEquation, afterEquation);
@@ -130,7 +154,7 @@ namespace Sharp.EL9300 {
 								// Generic sub-expression, so render in one go
 								if (draw) {
 									index = beforeEquationIndex;
-									Draw(graphics, origin, ref index, true);
+									Draw(graphics, origin, ref index, true, textBounds);
 								}
 								// Modify the total bounds and advance the origin
 								bounds = RectangleF.Union(bounds, beforeEquation);
@@ -158,6 +182,8 @@ namespace Sharp.EL9300 {
 								if (draw) {
 									graphics.DrawString(powerBase, Font, Brushes.Black, origin.X, origin.Y - powerBaseSize.Height / 2, StringFormat.GenericTypographic);
 								}
+								// Store text bounds for selection/editing
+								textBounds?.Add(new TextBounds(index - 1, powerBaseBounds));
 								// Advance bounds
 								origin.X += powerBaseBounds.Width;
 								bounds = RectangleF.Union(bounds, powerBaseBounds);
@@ -177,7 +203,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = powerEquationIndex;
-							Draw(graphics, new PointF(origin.X, origin.Y + powerOffset), ref index, draw);
+							Draw(graphics, new PointF(origin.X, origin.Y + powerOffset), ref index, draw, textBounds);
 
 							// Advance bounds
 							lastBounds = powerBounds;
@@ -203,7 +229,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = rootEquationIndex;
-							Draw(graphics, origin, ref index, draw);
+							Draw(graphics, origin, ref index, draw, textBounds);
 
 							// Draw lines around expression
 							if (draw) {
@@ -242,7 +268,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = absEquationIndex;
-							Draw(graphics, origin, ref index, draw);
+							Draw(graphics, origin, ref index, draw, textBounds);
 
 							// Draw |lines| around expression
 							if (draw) {
@@ -265,6 +291,9 @@ namespace Sharp.EL9300 {
 						if (draw) {
 							graphics.DrawString(detokenised, Font, Brushes.Black, origin.X, origin.Y - detokenisedSize.Height / 2, StringFormat.GenericTypographic);
 						}
+						
+						// Store text bounds for selection/editing
+						textBounds?.Add(new TextBounds(index - 1, detokenisedBounds));
 
 						lastBounds = detokenisedBounds;
 						bounds = RectangleF.Union(bounds, detokenisedBounds);
@@ -276,7 +305,7 @@ namespace Sharp.EL9300 {
 			return bounds;
 		}
 
-		private void Draw(Graphics graphics) {
+		private List<TextBounds> Draw(Graphics graphics, bool draw = true) {
 			
 			// Set graphics drawing mode
 			graphics.SmoothingMode = SmoothingMode.HighQuality;
@@ -287,18 +316,119 @@ namespace Sharp.EL9300 {
 			
 			// Reset and redraw for real
 			index = 0;
-			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, true);
+			var textBounds = new List<TextBounds>(Equation.Length);
+			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, draw, textBounds);
+
+			return textBounds;
+			
+		}
+
+		private List<TextBounds> GetTextBounds() {
+			using (var graphics = CreateGraphics()) {
+				return Draw(graphics, false);
+			}
 		}
 
 
 		protected override void OnPaint(PaintEventArgs e) {
 			try {
 				e.Graphics.Clear(Color.White);
-				Draw(e.Graphics);
+				var textBounds = Draw(e.Graphics);
+
+				if (Focused && textBounds.Count > 0) {
+					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
+					e.Graphics.FillRectangle(new SolidBrush(Color.FromArgb(128, Color.FromKnownColor(KnownColor.Highlight))), textBounds[0].Bounds);
+				}
+
 			} catch {
 				e.Graphics.Clear(Color.Red);
 			}
 		}
 
+		protected override bool IsInputKey(Keys keyData) {
+			switch (keyData) {
+				case Keys.Left:
+				case Keys.Right:
+					return true;
+				default:
+					return base.IsInputKey(keyData);
+			}
+		}
+
+		protected override void OnKeyDown(KeyEventArgs e) {
+			switch (e.KeyData) {
+				case Keys.Left:
+					if (SelectionStart > 0) {
+						// Move to the previous text bound
+						var bounds = GetTextBounds();
+						bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+						foreach (var bound in bounds) {
+							if (bound.Index < selectionStart) {
+								SelectionStart = bound.Index;
+								break;
+							}
+						}
+					}
+					break;
+				case Keys.Right:
+					if (SelectionStart < Equation.Length - 1) {
+						// Move to the next text bound
+						var bounds = GetTextBounds();
+						bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+						foreach (var bound in bounds) {
+							if (bound.Index > selectionStart) {
+								SelectionStart = bound.Index;
+								break;
+							}
+						}
+					}
+					break;
+				default:
+					base.OnKeyDown(e);
+					break;
+			}
+		}
+
+		protected override void OnGotFocus(EventArgs e) {
+			Invalidate();
+			base.OnGotFocus(e);
+		}
+
+		protected override void OnLostFocus(EventArgs e) {
+			Invalidate();
+			base.OnLostFocus(e);
+		}
+
+		private int GetTokenIndexFromPosition(Point pt) {
+			var textBounds = GetTextBounds();
+			if (textBounds.Count > 0) {
+				textBounds.Sort((a, b) => {
+					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
+					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
+					return (ao.Left * ao.Left + ao.Top * ao.Top + ao.Right * ao.Right + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top + bo.Right * bo.Right + bo.Bottom * bo.Bottom);
+				});
+				return textBounds[0].Index;
+			} else {
+				return -1;
+			}
+		}
+
+		protected override void OnMouseDown(MouseEventArgs e) {
+			base.OnMouseDown(e);
+			var selectionStart = GetTokenIndexFromPosition(e.Location);
+			if (selectionStart >= 0) {
+				SelectionStart = selectionStart;
+			}
+		}
+
+		protected override void OnMouseMove(MouseEventArgs e) {
+			base.OnMouseMove(e);
+			if ((e.Button & MouseButtons.Left) != MouseButtons.None) {
+				var selectionStart = GetTokenIndexFromPosition(e.Location);
+				if (selectionStart >= 0) {
+					SelectionStart = selectionStart;
+				}
+			}
+		}
 	}
 }
