@@ -7,6 +7,7 @@ using System.Windows.Forms;
 namespace Sharp.EL9300 {
 	public partial class EquationEditor : UserControl {
 
+
 		private byte[] equation = new byte[] { 0xFF };
 		public byte[] Equation {
 			get {
@@ -20,9 +21,16 @@ namespace Sharp.EL9300 {
 				} else {
 					equation = new byte[value.Length];
 					Array.Copy(value, equation, value.Length);
-					Invalidate();
+					selectionStart = -1;
+					SelectionStart = 0;
 				}
 			}
+		}
+
+		public event EventHandler SelectionChanged;
+
+		protected virtual void OnSelectionChanged(EventArgs e) {
+			SelectionChanged?.Invoke(this, e);
 		}
 
 		private int selectionStart = 0;
@@ -34,10 +42,15 @@ namespace Sharp.EL9300 {
 				if (value < 0 || value > Equation.Length) {
 					throw new InvalidOperationException();
 				}
-				selectionStart = value;
-				Invalidate();
+				if (selectionStart != value) {
+					selectionStart = value;
+					Invalidate();
+					OnSelectionChanged(new EventArgs());
+				}
 			}
 		}
+
+		
 
 		private struct TextBounds {
 			public int Index;

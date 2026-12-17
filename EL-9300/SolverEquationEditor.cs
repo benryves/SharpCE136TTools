@@ -62,5 +62,8 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
+		private void EquationEditor_SelectionChanged(object sender, EventArgs e) {
+			equationEditorSelectionStart.Text = equationEditor.SelectionStart.ToString();
+		}
 	}
 }

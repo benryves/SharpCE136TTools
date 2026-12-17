@@ -26,9 +26,12 @@
 			this.equationNameTextBox = new System.Windows.Forms.TextBox();
 			this.equationNameGroupBox = new System.Windows.Forms.GroupBox();
 			this.equationNameTableView = new System.Windows.Forms.TableLayoutPanel();
+			this.statusStrip = new System.Windows.Forms.StatusStrip();
+			this.equationEditorSelectionStart = new System.Windows.Forms.ToolStripStatusLabel();
 			this.equationEditor = new Sharp.EL9300.EquationEditor();
 			this.equationNameGroupBox.SuspendLayout();
 			this.equationNameTableView.SuspendLayout();
+			this.statusStrip.SuspendLayout();
 			this.SuspendLayout();
 			// 
 			// equationNameTextBox
@@ -67,6 +70,21 @@
 			this.equationNameTableView.Size = new System.Drawing.Size(393, 48);
 			this.equationNameTableView.TabIndex = 3;
 			// 
+			// statusStrip
+			// 
+			this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.equationEditorSelectionStart});
+			this.statusStrip.Location = new System.Drawing.Point(0, 232);
+			this.statusStrip.Name = "statusStrip";
+			this.statusStrip.Size = new System.Drawing.Size(393, 22);
+			this.statusStrip.TabIndex = 5;
+			this.statusStrip.Text = "statusStrip1";
+			// 
+			// equationEditorSelectionStart
+			// 
+			this.equationEditorSelectionStart.Name = "equationEditorSelectionStart";
+			this.equationEditorSelectionStart.Size = new System.Drawing.Size(0, 17);
+			// 
 			// equationEditor
 			// 
 			this.equationEditor.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -76,8 +94,10 @@
 			this.equationEditor.Location = new System.Drawing.Point(0, 48);
 			this.equationEditor.Margin = new System.Windows.Forms.Padding(5, 4, 5, 4);
 			this.equationEditor.Name = "equationEditor";
-			this.equationEditor.Size = new System.Drawing.Size(393, 206);
+			this.equationEditor.SelectionStart = 0;
+			this.equationEditor.Size = new System.Drawing.Size(393, 184);
 			this.equationEditor.TabIndex = 4;
+			this.equationEditor.SelectionChanged += new System.EventHandler(this.EquationEditor_SelectionChanged);
 			// 
 			// SolverEquationEditor
 			// 
@@ -86,12 +106,16 @@
 			this.ClientSize = new System.Drawing.Size(393, 254);
 			this.Controls.Add(this.equationEditor);
 			this.Controls.Add(this.equationNameTableView);
+			this.Controls.Add(this.statusStrip);
 			this.Name = "SolverEquationEditor";
 			this.Text = "Solver Equation";
 			this.equationNameGroupBox.ResumeLayout(false);
 			this.equationNameGroupBox.PerformLayout();
 			this.equationNameTableView.ResumeLayout(false);
+			this.statusStrip.ResumeLayout(false);
+			this.statusStrip.PerformLayout();
 			this.ResumeLayout(false);
+			this.PerformLayout();
 
 		}
 
@@ -101,5 +125,7 @@
 		private System.Windows.Forms.GroupBox equationNameGroupBox;
 		private System.Windows.Forms.TableLayoutPanel equationNameTableView;
 		private EquationEditor equationEditor;
+		private System.Windows.Forms.StatusStrip statusStrip;
+		private System.Windows.Forms.ToolStripStatusLabel equationEditorSelectionStart;
 	}
 }
