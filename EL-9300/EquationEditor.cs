@@ -31,7 +31,7 @@ namespace Sharp.EL9300 {
 				return selectionStart;
 			}
 			set {
-				if (value < 0 || value >= Equation.Length) {
+				if (value < 0 || value > Equation.Length) {
 					throw new InvalidOperationException();
 				}
 				selectionStart = value;
@@ -164,6 +164,8 @@ namespace Sharp.EL9300 {
 						}
 						break;
 					case 0x3D: // End sub-equation
+						// Store text bounds for selection/editing
+						textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 						goto finished;
 					case 0xFF: // End of equation
 						goto finished;
@@ -337,7 +339,9 @@ namespace Sharp.EL9300 {
 
 				if (Focused && textBounds.Count > 0) {
 					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
-					e.Graphics.FillRectangle(new SolidBrush(Color.FromArgb(128, Color.FromKnownColor(KnownColor.Highlight))), textBounds[0].Bounds);
+					var cursorBounds = textBounds[0].Bounds;
+					e.Graphics.SmoothingMode = SmoothingMode.None;
+					e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
 				}
 
 			} catch {
@@ -405,7 +409,7 @@ namespace Sharp.EL9300 {
 				textBounds.Sort((a, b) => {
 					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
 					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
-					return (ao.Left * ao.Left + ao.Top * ao.Top + ao.Right * ao.Right + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top + bo.Right * bo.Right + bo.Bottom * bo.Bottom);
+					return (ao.Left * ao.Left + ao.Top * ao.Top /*+ ao.Right * ao.Right*/ + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top /*+ bo.Right * bo.Right*/ + bo.Bottom * bo.Bottom);
 				});
 				return textBounds[0].Index;
 			} else {
