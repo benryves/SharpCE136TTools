@@ -508,6 +508,41 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		public bool DeleteToken(bool backwards = false) {
+			int toRemove = selectionStart;
+			if (backwards) --toRemove;
+			if (toRemove < 0 || toRemove >= equation.Length) return false;
+
+			switch (equation[toRemove]) {
+				case 0x3C:
+				case 0x3D:
+				case 0x89:
+				case 0x8D:
+				case 0x92:
+				case 0x93:
+				case 0xA1:
+				case 0xA3:
+				case 0xB1:
+					if (backwards) {
+						MoveCursorLeft();
+					} else {
+						MoveCursorRight();
+					}
+					return false;
+			}
+
+			var newEquation = new byte[equation.Length - 1];
+
+			Array.Copy(equation, 0, newEquation, 0, toRemove);
+			Array.Copy(equation, toRemove + 1, newEquation, toRemove, equation.Length - toRemove - 1);
+
+			equation = newEquation;
+
+			selectionStart = toRemove;
+			Invalidate();
+			return true;
+		}
+
 		protected override void OnKeyDown(KeyEventArgs e) {
 			switch (e.KeyData) {
 				case Keys.Left:
@@ -524,6 +559,12 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.D6 | Keys.Control:
 					e.Handled = InsertToken(0x89);
+					break;
+				case Keys.Back:
+					e.Handled = DeleteToken(true);
+					break;
+				case Keys.Delete:
+					e.Handled = DeleteToken(false);
 					break;
 				default:
 					base.OnKeyDown(e);
