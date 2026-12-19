@@ -73,6 +73,8 @@ namespace Sharp.EL9300 {
 
 			var ex = graphics.MeasureString("X", Font, 0, StringFormat.GenericTypographic);
 
+			var startIndex = index;
+
 			while (index < equation.Length) {
 				var token = equation[index++];
 				switch (token) {
@@ -183,8 +185,25 @@ namespace Sharp.EL9300 {
 						}
 						break;
 					case 0x3D: // End sub-equation
-						// Store text bounds for selection/editing
-						textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+							   // If we haven't drawn anything, it's a placeholder
+						if (index == startIndex + 1) {
+							var placeholderSize = ex;
+							var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
+							if (draw) {
+								graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+							}
+
+							// Store text bounds for selection/editing
+							textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
+							lastBounds = placeholderBounds;
+							bounds = RectangleF.Union(bounds, placeholderBounds);
+							origin.X += placeholderSize.Width;
+
+						} else {
+							// Store text bounds for selection/editing
+							textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+						}
 						goto finished;
 					case 0xFF: // End of equation
 						goto finished;
