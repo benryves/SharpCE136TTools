@@ -206,6 +206,8 @@ namespace Sharp.EL9300 {
 						}
 						goto finished;
 					case 0xFF: // End of equation
+						// Mark the insertion point at the end of the equation
+						textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 						goto finished;
 					case 0x89: // ^power
 					case 0x92: // 10^
