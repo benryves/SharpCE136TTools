@@ -86,6 +86,9 @@ namespace Sharp.EL9300 {
 									throw new InvalidOperationException();
 								} else {
 
+									// Store a cursor insertion point before the fraction line
+									textBounds?.Add(new TextBounds(beforeEquationIndex - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
 									// Measure the denominator
 									var afterEquationIndex = index;
 									var afterEquation = Draw(graphics, origin, ref index, false);
@@ -117,6 +120,9 @@ namespace Sharp.EL9300 {
 								if (equation[index++] != 0x3C) {
 									throw new InvalidOperationException();
 								} else {
+
+									// Store a cursor insertion point at the start of the root
+									textBounds?.Add(new TextBounds(beforeEquationIndex - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 
 									// Measure the root's contents
 									var afterEquationIndex = index;
@@ -270,6 +276,10 @@ namespace Sharp.EL9300 {
 						if (equation[index] != 0x3C) {
 							goto default;
 						} else {
+
+							// Store text bounds before opening |
+							textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
 							// Moved into the subexpression
 							++index;
 
@@ -295,6 +305,9 @@ namespace Sharp.EL9300 {
 							lastBounds = absBounds;
 							bounds = RectangleF.Union(bounds, absBounds);
 							origin.X += absBounds.Width;
+
+							// Store text bounds after closing |
+							textBounds?.Add(new TextBounds(index, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 						}
 						break;
 					default:
