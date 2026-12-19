@@ -385,38 +385,146 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		public bool MoveCursorLeft() {
+			if (SelectionStart > 0) {
+				// Move to the previous text bound
+				var bounds = GetTextBounds();
+				bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+				foreach (var bound in bounds) {
+					if (bound.Index < selectionStart) {
+						SelectionStart = bound.Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorRight() {
+			if (SelectionStart < Equation.Length - 1) {
+				// Move to the next text bound
+				var bounds = GetTextBounds();
+				bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+				foreach (var bound in bounds) {
+					if (bound.Index > selectionStart) {
+						SelectionStart = bound.Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		public bool InsertToken(byte token) {
+			byte[] newEquation;
+			switch (token) {
+				case 0x8D: // Root
+				case 0xB1: // Fraction
+
+					var argument1Start = selectionStart;
+					var argument1End = selectionStart;
+					var argument2Start = selectionStart;
+					var argument2End = selectionStart;
+
+					newEquation = new byte[equation.Length + 5];
+
+					Array.Copy(equation, 0, newEquation, 0, argument1Start);
+					newEquation[argument1Start + 0] = 0x3C;
+					
+					Array.Copy(equation, argument1Start, newEquation, argument1Start + 1, argument1End - argument1Start);
+
+					newEquation[argument1End + 1] = 0x3D;
+
+					newEquation[argument2Start + 2] = token;
+					newEquation[argument2Start + 3] = 0x3C;
+
+					Array.Copy(equation, argument2Start, newEquation, argument2Start + 4, argument2End - argument2Start);
+
+					newEquation[argument2End + 4] = 0x3D;
+
+					Array.Copy(equation, argument2End, newEquation, argument2End + 5, equation.Length - argument2End);
+
+					equation = newEquation;
+					SelectionStart = argument1Start + 1;
+					return true;
+				case 0x89: // ^
+				case 0x92: // 10^
+				case 0x93: // e^
+				case 0xA1: // Square root
+				case 0xA3: // |abs|
+
+					var argumentStart = selectionStart;
+					var argumentEnd = selectionStart;
+
+					newEquation = new byte[equation.Length + 3];
+
+					Array.Copy(equation, 0, newEquation, 0, argumentStart);
+					
+					newEquation[argumentStart + 0] = token;
+					newEquation[argumentStart + 1] = 0x3C;
+
+					Array.Copy(equation, argumentStart, newEquation, argumentStart + 2, argumentEnd - argumentStart);
+
+					newEquation[argumentEnd + 2] = 0x3D;
+
+					Array.Copy(equation, argumentEnd, newEquation, argumentEnd + 3, equation.Length - argumentEnd);
+
+					equation = newEquation;
+					SelectionStart = argumentStart + 2;
+
+					return true;
+				default:
+					
+					newEquation = new byte[equation.Length + 1];
+
+					Array.Copy(equation, 0, newEquation, 0, selectionStart);
+					newEquation[selectionStart] = token;
+					Array.Copy(equation, selectionStart, newEquation, selectionStart + 1, equation.Length - selectionStart);
+
+
+					equation = newEquation;
+					SelectionStart = selectionStart + 1;
+
+					return true;
+			}
+		}
+
 		protected override void OnKeyDown(KeyEventArgs e) {
 			switch (e.KeyData) {
 				case Keys.Left:
-					if (SelectionStart > 0) {
-						// Move to the previous text bound
-						var bounds = GetTextBounds();
-						bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
-						foreach (var bound in bounds) {
-							if (bound.Index < selectionStart) {
-								SelectionStart = bound.Index;
-								break;
-							}
-						}
-					}
+					e.Handled = MoveCursorLeft();
 					break;
 				case Keys.Right:
-					if (SelectionStart < Equation.Length - 1) {
-						// Move to the next text bound
-						var bounds = GetTextBounds();
-						bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
-						foreach (var bound in bounds) {
-							if (bound.Index > selectionStart) {
-								SelectionStart = bound.Index;
-								break;
-							}
-						}
-					}
+					e.Handled = MoveCursorRight();
+					break;
+				case Keys.E | Keys.Control:
+					e.Handled = InsertToken(0x93);
+					break;
+				case Keys.Oem2 | Keys.Control:
+					e.Handled = InsertToken(0xB1);
+					break;
+				case Keys.D6 | Keys.Control:
+					e.Handled = InsertToken(0x89);
 					break;
 				default:
 					base.OnKeyDown(e);
 					break;
 			}
+			e.SuppressKeyPress |= e.Handled;
+		}
+
+		protected override void OnKeyPress(KeyPressEventArgs e) {
+			try {
+				// Very hacky!
+				var token = Tokeniser.GetBytes(ProgramMode.Real, e.KeyChar.ToString());
+				foreach (var item in token) {
+					e.Handled |= InsertToken(item);
+				}
+			} catch { }
+			if (!e.Handled) {
+				base.OnKeyPress(e);
+			}
+			
 		}
 
 		protected override void OnGotFocus(EventArgs e) {
