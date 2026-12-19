@@ -185,7 +185,7 @@ namespace Sharp.EL9300 {
 						}
 						break;
 					case 0x3D: // End sub-equation
-							   // If we haven't drawn anything, it's a placeholder
+						// If we haven't drawn anything, it's a placeholder
 						if (index == startIndex + 1) {
 							var placeholderSize = ex;
 							var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
@@ -196,7 +196,7 @@ namespace Sharp.EL9300 {
 							// Store text bounds for selection/editing
 							textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 
-							lastBounds = placeholderBounds;
+							//lastBounds = placeholderBounds;
 							bounds = RectangleF.Union(bounds, placeholderBounds);
 							origin.X += placeholderSize.Width;
 
@@ -509,9 +509,79 @@ namespace Sharp.EL9300 {
 		}
 
 		public bool DeleteToken(bool backwards = false) {
-			int toRemove = selectionStart;
+
+			// To build up the new equation
+			byte[] newEquation;
+
+			// Find the token to remove
+			var toRemove = selectionStart;
 			if (backwards) --toRemove;
+
+			// Check it's in range
 			if (toRemove < 0 || toRemove >= equation.Length) return false;
+
+			// Are we backspacing at the start of a subexpression?
+			if (equation[toRemove] == 0x3C && backwards) {
+				// Find the matching end of the subexpression
+				var subexpressionCount = 0;
+				var subexpressionEnd = toRemove;
+				while (subexpressionEnd < equation.Length) {
+					if (equation[subexpressionEnd] == 0x3C) {
+						++subexpressionCount;
+					} else if (equation[subexpressionEnd] == 0x3D) {
+						if (--subexpressionCount <= 0) break;
+					}
+					++subexpressionEnd;
+				}
+				// Did we find the matching end and is there an operator before the subexpression?
+				if (subexpressionCount == 0 && toRemove >= 1)
+					switch (equation[toRemove - 1]) {
+						case 0x89: // ^
+						case 0x92: // 10^
+						case 0x93: // e^
+						case 0xA1: // sqrt
+						case 0xA3: // |abs|
+							// We can remove an operator byte and two bytes surrounding the subexpression
+							newEquation = new byte[equation.Length - 3];
+							Array.Copy(equation, 0, newEquation, 0, toRemove - 1);
+							Array.Copy(equation, toRemove + 1, newEquation, toRemove - 1, subexpressionEnd - toRemove - 1);
+							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
+							equation = newEquation;
+							selectionStart = toRemove - 1;
+							Invalidate();
+							return true;
+						case 0xB1: // fraction
+						case 0x8D: // root
+							if (toRemove > 2 && equation[toRemove - 2] == 0x3D) {
+								// Work backwards to find the subexpression before the fraction bar/root sign
+								var precedingSubexpressionCount = 0;
+								var precedingSubexpressionStart = toRemove - 2;
+								while (precedingSubexpressionStart >= 0) {
+									if (equation[precedingSubexpressionStart] == 0x3D) {
+										++precedingSubexpressionCount;
+									} else if (equation[precedingSubexpressionStart] == 0x3C) {
+										if (--precedingSubexpressionCount <= 0) break;
+									}
+									--precedingSubexpressionStart;
+								}
+								if (precedingSubexpressionCount == 0) {
+									// Remove the central fraction bar/root sign, as well as the surrounding subexpression marks
+									newEquation = new byte[equation.Length - 5];
+
+									Array.Copy(equation, 0, newEquation, 0, precedingSubexpressionStart);
+									Array.Copy(equation, precedingSubexpressionStart + 1, newEquation, precedingSubexpressionStart, toRemove - precedingSubexpressionStart - 3);
+									Array.Copy(equation, toRemove + 1, newEquation, toRemove - 3, subexpressionEnd - toRemove - 1);
+									Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 4, equation.Length - subexpressionEnd - 1);
+
+									equation = newEquation;
+									selectionStart = toRemove - 3;
+									Invalidate();
+									return true;
+								}
+							}
+							break;
+					}
+			}
 
 			switch (equation[toRemove]) {
 				case 0x3C:
@@ -531,13 +601,12 @@ namespace Sharp.EL9300 {
 					return false;
 			}
 
-			var newEquation = new byte[equation.Length - 1];
-
+			// Just remove a single byte at the toRemove position
+			newEquation = new byte[equation.Length - 1];
 			Array.Copy(equation, 0, newEquation, 0, toRemove);
 			Array.Copy(equation, toRemove + 1, newEquation, toRemove, equation.Length - toRemove - 1);
 
 			equation = newEquation;
-
 			selectionStart = toRemove;
 			Invalidate();
 			return true;
