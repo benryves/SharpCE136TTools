@@ -306,6 +306,9 @@ namespace Sharp.EL9300 {
 								// Advance bounds
 								origin.X += powerBaseBounds.Width;
 								bounds = RectangleF.Union(bounds, powerBaseBounds);
+							} else {
+								// Still store text bounds for selection/editing
+								textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 							}
 
 							// Moved into the subexpression
