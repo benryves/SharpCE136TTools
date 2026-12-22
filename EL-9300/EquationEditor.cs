@@ -23,7 +23,7 @@ namespace Sharp.EL9300 {
 			set {
 				if (value.Length < 1) {
 					throw new ArgumentException();
-				} else if (value[value.Length-1] != 0xFF) {
+				} else if (value[value.Length - 1] != 0xFF) {
 					throw new ArgumentException("Equation does not end in 0xFF terminator.");
 				} else {
 					equation = new byte[value.Length];
@@ -58,7 +58,42 @@ namespace Sharp.EL9300 {
 			}
 		}
 
-		
+		private bool UpdateEquation(byte[] newEquation, int newSelectionStart) {
+
+			// Check if the equation changed
+			var equationChanged = true;
+			if (newEquation.Length == equation.Length) {
+				equationChanged = false;
+				for (int i = 0; i < newEquation.Length; ++i) {
+					if (newEquation[i] != equation[i]) {
+						equationChanged = true;
+						break;
+					}
+				}
+			}
+
+			// Check if the selection changed
+			var selectionChanged = newSelectionStart != selectionStart;
+
+			// Update members
+			if (equationChanged) {
+				if (equation.Length != newEquation.Length) {
+					Array.Resize(ref equation, newEquation.Length);
+				}
+				Array.Copy(newEquation, equation, equation.Length);
+			}
+			if (selectionChanged) selectionStart = newSelectionStart;
+
+			// Invalidate if required
+			if (equationChanged || selectionChanged) Invalidate();
+
+			// Trigger events
+			if (equationChanged) OnEquationChanged(new EventArgs());
+			if (selectionChanged) OnSelectionChanged(new EventArgs());
+
+			return true;
+			
+		}
 
 		private struct TextBounds {
 			public int Index;
@@ -488,6 +523,8 @@ namespace Sharp.EL9300 {
 			switch (keyData) {
 				case Keys.Left:
 				case Keys.Right:
+				case Keys.Home:
+				case Keys.End:
 					return true;
 				default:
 					return base.IsInputKey(keyData);
@@ -509,6 +546,21 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
+		public bool MoveCursorHome() {
+			if (SelectionStart > 0) {
+				// Move to the first text bound
+				var bounds = GetTextBounds();
+				if (bounds.Count > 0) {
+					bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+					if (bounds[0].Index != selectionStart) {
+						SelectionStart = bounds[0].Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
 		public bool MoveCursorRight() {
 			if (SelectionStart < Equation.Length - 1) {
 				// Move to the next text bound
@@ -523,6 +575,23 @@ namespace Sharp.EL9300 {
 			}
 			return false;
 		}
+
+		public bool MoveCursorEnd() {
+			if (SelectionStart < Equation.Length - 1) {
+				// Move to the last text bound
+				var bounds = GetTextBounds();
+				if (bounds.Count > 0) {
+					bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+					if (bounds[0].Index != selectionStart) {
+						SelectionStart = bounds[0].Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+
 
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
@@ -553,10 +622,7 @@ namespace Sharp.EL9300 {
 
 					Array.Copy(equation, argument2End, newEquation, argument2End + 5, equation.Length - argument2End);
 
-					equation = newEquation;
-					SelectionStart = argument1Start + 1;
-					OnEquationChanged(new EventArgs());
-					return true;
+					return UpdateEquation(newEquation, argument1Start + 1);
 				case 0x89: // ^
 				case 0x92: // 10^
 				case 0x93: // e^
@@ -579,10 +645,7 @@ namespace Sharp.EL9300 {
 
 					Array.Copy(equation, argumentEnd, newEquation, argumentEnd + 3, equation.Length - argumentEnd);
 
-					equation = newEquation;
-					SelectionStart = argumentStart + 2;
-					OnEquationChanged(new EventArgs());
-					return true;
+					return UpdateEquation(newEquation, argumentStart + 2);
 				default:
 					
 					newEquation = new byte[equation.Length + 1];
@@ -591,11 +654,7 @@ namespace Sharp.EL9300 {
 					newEquation[selectionStart] = token;
 					Array.Copy(equation, selectionStart, newEquation, selectionStart + 1, equation.Length - selectionStart);
 
-
-					equation = newEquation;
-					SelectionStart = selectionStart + 1;
-					OnEquationChanged(new EventArgs());
-					return true;
+					return UpdateEquation(newEquation, selectionStart + 1);
 			}
 		}
 
@@ -637,10 +696,8 @@ namespace Sharp.EL9300 {
 							Array.Copy(equation, 0, newEquation, 0, toRemove - 1);
 							Array.Copy(equation, toRemove + 1, newEquation, toRemove - 1, subexpressionEnd - toRemove - 1);
 							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
-							equation = newEquation;
-							SelectionStart = toRemove - 1;
-							OnEquationChanged(new EventArgs());
-							return true;
+							
+							return UpdateEquation(newEquation, toRemove - 1);
 						case 0xB1: // fraction
 						case 0x8D: // root
 							if (toRemove > 2 && equation[toRemove - 2] == 0x3D) {
@@ -664,10 +721,7 @@ namespace Sharp.EL9300 {
 									Array.Copy(equation, toRemove + 1, newEquation, toRemove - 3, subexpressionEnd - toRemove - 1);
 									Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 4, equation.Length - subexpressionEnd - 1);
 
-									equation = newEquation;
-									SelectionStart = toRemove - 3;
-									OnEquationChanged(new EventArgs());
-									return true;
+									return UpdateEquation(newEquation, toRemove - 3);
 								}
 							}
 							break;
@@ -698,12 +752,7 @@ namespace Sharp.EL9300 {
 			Array.Copy(equation, 0, newEquation, 0, toRemove);
 			Array.Copy(equation, toRemove + 1, newEquation, toRemove, equation.Length - toRemove - 1);
 
-			equation = newEquation;
-			SelectionStart = toRemove;
-			OnEquationChanged(new EventArgs());
-
-			Invalidate();
-			return true;
+			return UpdateEquation(newEquation, toRemove);
 		}
 
 		protected override void OnKeyDown(KeyEventArgs e) {
@@ -713,6 +762,12 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.Right:
 					e.Handled = MoveCursorRight();
+					break;
+				case Keys.Home:
+					e.Handled = MoveCursorHome();
+					break;
+				case Keys.End:
+					e.Handled = MoveCursorEnd();
 					break;
 				case Keys.E | Keys.Control:
 					e.Handled = InsertToken(0x93);
