@@ -414,16 +414,24 @@ namespace Sharp.EL9300 {
 						var detokenisedSize = graphics.MeasureString(detokenised, Font, 0, StringFormat.GenericTypographic);
 						var detokenisedBounds = new RectangleF(origin.X, origin.Y - detokenisedSize.Height / 2, detokenisedSize.Width, detokenisedSize.Height);
 
-						if (draw) {
-							graphics.DrawString(detokenised, Font, Brushes.Black, origin.X, origin.Y - detokenisedSize.Height / 2, StringFormat.GenericTypographic);
-						}
-						
 						// Store text bounds for selection/editing
 						textBounds?.Add(new TextBounds(index - 1, detokenisedBounds));
 
+						// Special case: align superscripts to top of preceding bounds
+						switch (token) {
+							case 0x86: // ^-1
+							case 0x87: // ^2
+								detokenisedBounds = RectangleF.Union(detokenisedBounds, new RectangleF(detokenisedBounds.X, lastBounds.Y, detokenisedBounds.Width, lastBounds.Height));
+								break;
+						}
+
+						if (draw) {
+							graphics.DrawString(detokenised, Font, Brushes.Black, origin.X, origin.Y - detokenisedBounds.Height / 2, StringFormat.GenericTypographic);
+						}
+
 						lastBounds = detokenisedBounds;
 						bounds = RectangleF.Union(bounds, detokenisedBounds);
-						origin.X += detokenisedSize.Width;
+						origin.X += detokenisedBounds.Width;
 						break;
 				}
 			}
