@@ -62,8 +62,24 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
+		private void UpdateStatus() {
+			var equationString = "";
+			var equationBytes = equationEditor.Equation;
+			var equationSelection = equationEditor.SelectionStart;
+			for (int i = 0; i < equationBytes.Length; ++i) {
+				if (i > 0) equationString += " ";
+				if (i == equationSelection) equationString += "| ";
+				equationString += equationBytes[i].ToString("X2");
+			}
+			equationEditorSelectionStart.Text = equationString;
+		}
+
 		private void EquationEditor_SelectionChanged(object sender, EventArgs e) {
-			equationEditorSelectionStart.Text = equationEditor.SelectionStart.ToString();
+			UpdateStatus();
+		}
+
+		private void EquationEditor_EquationChanged(object sender, EventArgs e) {
+			UpdateStatus();
 		}
 	}
 }

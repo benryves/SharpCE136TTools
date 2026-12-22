@@ -7,6 +7,11 @@ using System.Windows.Forms;
 namespace Sharp.EL9300 {
 	public partial class EquationEditor : UserControl {
 
+		public event EventHandler EquationChanged;
+
+		protected virtual void OnEquationChanged(EventArgs e) {
+			EquationChanged?.Invoke(this, e);
+		}
 
 		private byte[] equation = new byte[] { 0xFF };
 		public byte[] Equation {
@@ -18,11 +23,14 @@ namespace Sharp.EL9300 {
 			set {
 				if (value.Length < 1) {
 					throw new ArgumentException();
+				} else if (value[value.Length-1] != 0xFF) {
+					throw new ArgumentException("Equation does not end in 0xFF terminator.");
 				} else {
 					equation = new byte[value.Length];
 					Array.Copy(value, equation, value.Length);
 					selectionStart = -1;
 					SelectionStart = 0;
+					OnEquationChanged(new EventArgs());
 				}
 			}
 		}
@@ -467,6 +475,7 @@ namespace Sharp.EL9300 {
 
 					equation = newEquation;
 					SelectionStart = argument1Start + 1;
+					OnEquationChanged(new EventArgs());
 					return true;
 				case 0x89: // ^
 				case 0x92: // 10^
@@ -492,7 +501,7 @@ namespace Sharp.EL9300 {
 
 					equation = newEquation;
 					SelectionStart = argumentStart + 2;
-
+					OnEquationChanged(new EventArgs());
 					return true;
 				default:
 					
@@ -505,7 +514,7 @@ namespace Sharp.EL9300 {
 
 					equation = newEquation;
 					SelectionStart = selectionStart + 1;
-
+					OnEquationChanged(new EventArgs());
 					return true;
 			}
 		}
@@ -549,8 +558,8 @@ namespace Sharp.EL9300 {
 							Array.Copy(equation, toRemove + 1, newEquation, toRemove - 1, subexpressionEnd - toRemove - 1);
 							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
 							equation = newEquation;
-							selectionStart = toRemove - 1;
-							Invalidate();
+							SelectionStart = toRemove - 1;
+							OnEquationChanged(new EventArgs());
 							return true;
 						case 0xB1: // fraction
 						case 0x8D: // root
@@ -576,8 +585,8 @@ namespace Sharp.EL9300 {
 									Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 4, equation.Length - subexpressionEnd - 1);
 
 									equation = newEquation;
-									selectionStart = toRemove - 3;
-									Invalidate();
+									SelectionStart = toRemove - 3;
+									OnEquationChanged(new EventArgs());
 									return true;
 								}
 							}
@@ -609,8 +618,8 @@ namespace Sharp.EL9300 {
 			Array.Copy(equation, toRemove + 1, newEquation, toRemove, equation.Length - toRemove - 1);
 
 			equation = newEquation;
-			selectionStart = toRemove;
-			Invalidate();
+			SelectionStart = toRemove;
+			OnEquationChanged(new EventArgs());
 			return true;
 		}
 

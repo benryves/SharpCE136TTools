@@ -97,6 +97,7 @@
 			this.equationEditor.SelectionStart = 0;
 			this.equationEditor.Size = new System.Drawing.Size(393, 184);
 			this.equationEditor.TabIndex = 4;
+			this.equationEditor.EquationChanged += new System.EventHandler(this.EquationEditor_EquationChanged);
 			this.equationEditor.SelectionChanged += new System.EventHandler(this.EquationEditor_SelectionChanged);
 			// 
 			// SolverEquationEditor
