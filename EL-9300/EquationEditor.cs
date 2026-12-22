@@ -604,6 +604,7 @@ namespace Sharp.EL9300 {
 				case 0xA1:
 				case 0xA3:
 				case 0xB1:
+				case 0xFF:
 					if (backwards) {
 						MoveCursorLeft();
 					} else {
@@ -620,6 +621,8 @@ namespace Sharp.EL9300 {
 			equation = newEquation;
 			SelectionStart = toRemove;
 			OnEquationChanged(new EventArgs());
+
+			Invalidate();
 			return true;
 		}
 
