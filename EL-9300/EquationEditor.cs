@@ -74,7 +74,7 @@ namespace Sharp.EL9300 {
 			SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.OptimizedDoubleBuffer, true);
 		}
 
-		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, bool draw = true, List<TextBounds> textBounds = null) {
+		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, int end = -1, bool draw = true, List<TextBounds> textBounds = null) {
 
 			var bounds = new RectangleF(origin, SizeF.Empty);
 			var lastBounds = bounds;
@@ -82,13 +82,14 @@ namespace Sharp.EL9300 {
 			var ex = graphics.MeasureString("X", Font, 0, StringFormat.GenericTypographic);
 
 			var startIndex = index;
+			if (end < 0) end = Equation.Length;
 
-			while (index < equation.Length) {
+			while (index < end) {
 				var token = equation[index++];
 				switch (token) {
 					case 0x3C: // Begin sub-equation
 						var beforeEquationIndex = index;
-						var beforeEquation = Draw(graphics, origin, ref index, false);
+						var beforeEquation = Draw(graphics, origin, ref index, end, false);
 						var nextToken = equation[index++];
 						switch (nextToken) {
 							case 0xB1: // Fraction
@@ -101,7 +102,7 @@ namespace Sharp.EL9300 {
 
 									// Measure the denominator
 									var afterEquationIndex = index;
-									var afterEquation = Draw(graphics, origin, ref index, false);
+									var afterEquation = Draw(graphics, origin, ref index, end, false);
 
 									// What's the total bounding size of the fraction?
 									var fractionSize = new SizeF(Math.Max(beforeEquation.Width, afterEquation.Width) + ex.Width * 2, beforeEquation.Height + afterEquation.Height);
@@ -109,11 +110,11 @@ namespace Sharp.EL9300 {
 
 									// Redraw the numerator
 									index = beforeEquationIndex;
-									Draw(graphics, new PointF(origin.X + (fractionSize.Width - beforeEquation.Width) / 2, origin.Y + (origin.Y - beforeEquation.Bottom)), ref index, draw, textBounds);
+									Draw(graphics, new PointF(origin.X + (fractionSize.Width - beforeEquation.Width) / 2, origin.Y + (origin.Y - beforeEquation.Bottom)), ref index, end, draw, textBounds);
 
 									// Redraw the denominator
 									index = afterEquationIndex;
-									Draw(graphics, new PointF(origin.X + (fractionSize.Width - afterEquation.Width) / 2, origin.Y + (origin.Y - afterEquation.Top)), ref index, draw, textBounds);
+									Draw(graphics, new PointF(origin.X + (fractionSize.Width - afterEquation.Width) / 2, origin.Y + (origin.Y - afterEquation.Top)), ref index, end, draw, textBounds);
 
 									// Draw the fraction line
 									if (draw) {
@@ -136,7 +137,7 @@ namespace Sharp.EL9300 {
 
 									// Measure the root's contents
 									var afterEquationIndex = index;
-									var afterEquation = Draw(graphics, new PointF(origin.X + beforeEquation.Width + ex.Width / 2, origin.Y), ref index, false);
+									var afterEquation = Draw(graphics, new PointF(origin.X + beforeEquation.Width + ex.Width / 2, origin.Y), ref index, end, false);
 
 									// Draw the lines around the root's contents before adjusting them
 									if (draw) {
@@ -164,11 +165,11 @@ namespace Sharp.EL9300 {
 
 									// Redraw before the root
 									index = beforeEquationIndex;
-									Draw(graphics, new PointF(beforeEquation.X, origin.Y + raiseTheRoot), ref index, draw, textBounds);
+									Draw(graphics, new PointF(beforeEquation.X, origin.Y + raiseTheRoot), ref index, end, draw, textBounds);
 
 									// Redraw after the root
 									index = afterEquationIndex;
-									Draw(graphics, new PointF(afterEquation.X, origin.Y), ref index, draw, textBounds);
+									Draw(graphics, new PointF(afterEquation.X, origin.Y), ref index, end, draw, textBounds);
 
 									// Compute the outer root bounds
 									var rootBounds = RectangleF.Union(beforeEquation, afterEquation);
@@ -183,7 +184,7 @@ namespace Sharp.EL9300 {
 								// Generic sub-expression, so render in one go
 								if (draw) {
 									index = beforeEquationIndex;
-									Draw(graphics, origin, ref index, true, textBounds);
+									Draw(graphics, origin, ref index, end, draw, textBounds);
 								}
 								// Modify the total bounds and advance the origin
 								bounds = RectangleF.Union(bounds, beforeEquation);
@@ -217,6 +218,74 @@ namespace Sharp.EL9300 {
 						// Mark the insertion point at the end of the equation
 						textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
 						goto finished;
+					case 0xBB: // Open bracket
+						var openBracketIndex = index - 1;
+
+						// Try to find the closing bracket index
+						var closeBracketIndex = openBracketIndex;
+						var bracketDepth = 0;
+						var subexpressionDepth = 0;
+						while (closeBracketIndex < end) {
+							if (equation[closeBracketIndex] == 0xBB) {
+								if (subexpressionDepth == 0) ++bracketDepth;
+							} else if (equation[closeBracketIndex] == 0xBA) {
+								if (subexpressionDepth == 0) --bracketDepth;
+								if (bracketDepth == 0) break;
+							} else if (equation[closeBracketIndex] == 0x3C) {
+								++subexpressionDepth;
+							} else if (equation[closeBracketIndex] == 0x3D) {
+								--subexpressionDepth;
+							}
+							++closeBracketIndex;
+						}
+
+						if (closeBracketIndex < end && equation[closeBracketIndex] == 0xBA && closeBracketIndex != openBracketIndex + 1) {
+
+							// Store text bounds before opening (
+							textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
+							// First with drawing disabled pass to measure the content inside the brackets
+							index = openBracketIndex + 1;
+							var insideBrackets = Draw(graphics, origin, ref index, closeBracketIndex, false);
+							insideBrackets.Width += ex.Width * 2;
+							
+							// Redraw the bracketed content for real
+							index = openBracketIndex + 1;
+							Draw(graphics, new PointF(origin.X + ex.Width, origin.Y), ref index, closeBracketIndex, draw, textBounds);
+
+							if (draw) {
+								if (insideBrackets.Height > ex.Height * 1.5f) {
+									var drawnBracketsBounds = new RectangleF(insideBrackets.X + ex.Width / 2, insideBrackets.Y + ex.Height / 4, insideBrackets.Width - ex.Width, insideBrackets.Height - ex.Height / 2);
+									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.X, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), 90, 180);
+									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.Right - ex.Width, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), -90, 180);
+								} else {
+									// Draw two brackets as text
+									var brackets = "()";
+									for (var bracketSide = 0; bracketSide < 2; ++bracketSide) {
+										var bracketCharacter = brackets[bracketSide].ToString();
+										var bracketSize = graphics.MeasureString(bracketCharacter, Font, 0, StringFormat.GenericTypographic);
+										graphics.DrawString(bracketCharacter, Font, Brushes.Black, origin.X + (insideBrackets.Width - ex.Width) * bracketSide, origin.Y - bracketSize.Height / 2, StringFormat.GenericTypographic);
+									}
+
+								}
+							}
+
+							// Update the bounds for the bracket content
+							lastBounds = insideBrackets;
+							bounds = RectangleF.Union(bounds, insideBrackets);
+							
+							// Move past the close bracket
+							index = closeBracketIndex + 1;
+							origin.X += insideBrackets.Width;
+
+							// Store text bounds before closing )
+							textBounds?.Add(new TextBounds(closeBracketIndex, new RectangleF(origin.X - ex.Width, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
+						} else {
+							// Could not match the closing bracket, so draw as a regular character
+							goto default;
+						}
+						break;
 					case 0x89: // ^power
 					case 0x92: // 10^
 					case 0x93: // e^
@@ -244,7 +313,7 @@ namespace Sharp.EL9300 {
 
 							// Measure the power argument
 							var powerEquationIndex = index;
-							var powerBounds = Draw(graphics, origin, ref index, false);
+							var powerBounds = Draw(graphics, origin, ref index, end, false);
 
 							// Align the bottom edge of the power with the top edge of the previous bounds, plus an overlap of half an x-height.
 							var powerOverlap = ex.Height / 2;
@@ -253,7 +322,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = powerEquationIndex;
-							Draw(graphics, new PointF(origin.X, origin.Y + powerOffset), ref index, draw, textBounds);
+							Draw(graphics, new PointF(origin.X, origin.Y + powerOffset), ref index, end, draw, textBounds);
 
 							// Advance bounds
 							lastBounds = powerBounds;
@@ -271,7 +340,7 @@ namespace Sharp.EL9300 {
 
 							// Measure the root argument
 							var rootEquationIndex = index;
-							var rootBounds = Draw(graphics, origin, ref index, false);
+							var rootBounds = Draw(graphics, origin, ref index, end, false);
 
 							// Allow an extra ex width for the root symbol
 							origin.X += ex.Width * 3 / 4;
@@ -279,7 +348,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = rootEquationIndex;
-							Draw(graphics, origin, ref index, draw, textBounds);
+							Draw(graphics, origin, ref index, end, draw, textBounds);
 
 							// Draw lines around expression
 							if (draw) {
@@ -314,7 +383,7 @@ namespace Sharp.EL9300 {
 
 							// Measure the abs argument
 							var absEquationIndex = index;
-							var absBounds = Draw(graphics, origin, ref index, false);
+							var absBounds = Draw(graphics, origin, ref index, end, false);
 
 							// Allow an extra ex width for |lines| either side
 							absBounds.Width += ex.Width;
@@ -322,7 +391,7 @@ namespace Sharp.EL9300 {
 
 							// Reset and draw
 							index = absEquationIndex;
-							Draw(graphics, origin, ref index, draw, textBounds);
+							Draw(graphics, origin, ref index, end, draw, textBounds);
 
 							// Draw |lines| around expression
 							if (draw) {
@@ -369,12 +438,12 @@ namespace Sharp.EL9300 {
 
 			// Initial draw to get bounds
 			int index = 0;
-			var bounds = Draw(graphics, new PointF(0, 0), ref index, false);
+			var bounds = Draw(graphics, new PointF(0, 0), ref index, -1, false);
 			
 			// Reset and redraw for real
 			index = 0;
 			var textBounds = new List<TextBounds>(Equation.Length);
-			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, draw, textBounds);
+			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, -1, draw, textBounds);
 
 			return textBounds;
 			
