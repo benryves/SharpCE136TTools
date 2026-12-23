@@ -525,25 +525,28 @@ namespace Sharp.EL9300 {
 				case Keys.Right:
 				case Keys.Home:
 				case Keys.End:
+				case Keys.Up:
+				case Keys.Down:
 					return true;
 				default:
 					return base.IsInputKey(keyData);
 			}
 		}
 
-		public bool MoveCursorLeft() {
-			if (SelectionStart > 0) {
-				// Move to the previous text bound
-				var bounds = GetTextBounds();
-				bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
-				foreach (var bound in bounds) {
-					if (bound.Index < selectionStart) {
-						SelectionStart = bound.Index;
-						return true;
-					}
+		private bool MoveCursorBefore(int index) {
+			var bounds = GetTextBounds();
+			bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+			foreach (var bound in bounds) {
+				if (bound.Index < index) {
+					SelectionStart = bound.Index;
+					return true;
 				}
 			}
 			return false;
+		}
+
+		public bool MoveCursorLeft() {
+			return MoveCursorBefore(SelectionStart);
 		}
 
 		public bool MoveCursorHome() {
@@ -561,19 +564,43 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
-		public bool MoveCursorRight() {
-			if (SelectionStart < Equation.Length - 1) {
-				// Move to the next text bound
-				var bounds = GetTextBounds();
-				bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
-				foreach (var bound in bounds) {
-					if (bound.Index > selectionStart) {
-						SelectionStart = bound.Index;
-						return true;
-					}
+		public bool MoveCursorUp() {
+			var previousSubexpression = SelectionStart;
+			while (previousSubexpression > 0) {
+				switch (equation[--previousSubexpression]) {
+					case 0x3D:
+						return false;
+					case 0x3C:
+						if (previousSubexpression > 1 && equation[previousSubexpression - 2] == 0x3D) {
+							switch (equation[previousSubexpression - 1]) {
+								case 0xB1: // fraction
+								case 0xA1: // root
+									return MoveCursorBefore(previousSubexpression - 1);
+								default:
+									return false;
+							}
+						} else {
+							return false;
+						}
 				}
 			}
 			return false;
+		}
+
+		private bool MoveCursorAfter(int index) {
+			var bounds = GetTextBounds();
+			bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+			foreach (var bound in bounds) {
+				if (bound.Index > index) {
+					SelectionStart = bound.Index;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorRight() {
+			return MoveCursorAfter(SelectionStart);
 		}
 
 		public bool MoveCursorEnd() {
@@ -591,6 +618,28 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
+		public bool MoveCursorDown() {
+			var nextSubexpression = SelectionStart - 1;
+			while (nextSubexpression < equation.Length - 1) {
+				switch (equation[++nextSubexpression]) {
+					case 0x3C:
+						return false;
+					case 0x3D:
+						if (nextSubexpression < equation.Length - 2 && equation[nextSubexpression + 2] == 0x3C) {
+							switch (equation[nextSubexpression + 1]) {
+								case 0xB1: // fraction
+								case 0xA1: // root
+									return MoveCursorAfter(nextSubexpression + 1);
+								default:
+									return false;
+							}
+						} else {
+							return false;
+						}
+				}
+			}
+			return false;
+		}
 
 
 		public bool InsertToken(byte token) {
@@ -768,6 +817,12 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.End:
 					e.Handled = MoveCursorEnd();
+					break;
+				case Keys.Up:
+					e.Handled = MoveCursorUp();
+					break;
+				case Keys.Down:
+					e.Handled = MoveCursorDown();
 					break;
 				case Keys.E | Keys.Control:
 					e.Handled = InsertToken(0x93);
