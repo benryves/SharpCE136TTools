@@ -562,6 +562,10 @@ namespace Sharp.EL9300 {
 			ShowEditor(new StatisticsDataEditor());
 		}
 
+		private void NewSolverEquationToolStripMenuItem_Click(object sender, EventArgs e) {
+			ShowEditor(new SolverEquationEditor());
+		}
+
 		private void OpenFile(string fileName) {
 			try {
 

@@ -62,16 +62,24 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
+		Form statusForm = null;
+		Label statusLabel = null;
+
 		private void UpdateStatus() {
-			var equationString = "";
-			var equationBytes = equationEditor.Equation;
-			var equationSelection = equationEditor.SelectionStart;
-			for (int i = 0; i < equationBytes.Length; ++i) {
-				if (i > 0) equationString += " ";
-				if (i == equationSelection) equationString += "| ";
-				equationString += equationBytes[i].ToString("X2");
+			if (statusLabel != null) {
+				var equationString = "";
+				var equationBytes = equationEditor.Equation;
+				var equationSelection = equationEditor.SelectionStart;
+				for (int i = 0; i < equationBytes.Length; ++i) {
+					if (i == equationSelection) {
+						equationString += "|";
+					} else {
+						equationString += ".";
+					}
+					equationString += equationBytes[i].ToString("X2");
+				}
+				statusLabel.Text = equationString + ".";
 			}
-			equationEditorSelectionStart.Text = equationString;
 		}
 
 		private void EquationEditor_SelectionChanged(object sender, EventArgs e) {
@@ -79,6 +87,23 @@ namespace Sharp.EL9300 {
 		}
 
 		private void EquationEditor_EquationChanged(object sender, EventArgs e) {
+			UpdateStatus();
+		}
+
+		private void EquationEditor_DoubleClick(object sender, EventArgs e) {
+			if (statusForm == null) {
+				statusForm = new Form();
+				typeof(Form).GetMethod("SetStyle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(statusForm, new object[] { ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true });
+			}
+			if (statusLabel == null) {
+				statusLabel = new Label {
+					Dock = DockStyle.Fill,
+					Font = equationEditor.Font
+				};
+				statusForm.Controls.Add(statusLabel);
+			}
+			statusForm.MdiParent = this.MdiParent;
+			statusForm.Show();
 			UpdateStatus();
 		}
 	}
