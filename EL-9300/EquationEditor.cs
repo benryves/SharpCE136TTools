@@ -293,7 +293,7 @@ namespace Sharp.EL9300 {
 							Draw(graphics, new PointF(origin.X + ex.Width, origin.Y), ref index, closeBracketIndex, draw, textBounds);
 
 							if (draw) {
-								if (insideBrackets.Height > ex.Height * 1.5f) {
+								if (insideBrackets.Height > ex.Height * 1.25f) {
 									var drawnBracketsBounds = new RectangleF(insideBrackets.X + ex.Width / 2, insideBrackets.Y + ex.Height / 4, insideBrackets.Width - ex.Width, insideBrackets.Height - ex.Height / 2);
 									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.X, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), 90, 180);
 									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.Right - ex.Width, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), -90, 180);
