@@ -552,6 +552,33 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
+		#region Token Utilities
+
+		static bool IsOperatorTokenWithOneSubexpression(byte token) {
+			switch (token) {
+				case 0x89: // ^
+				case 0x92: // 10^
+				case 0x93: // e^
+				case 0xA1: // sqrt
+				case 0xA3: // |abs|
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		static bool IsOperatorTokenWithTwoSubexpressions(byte token) {
+			switch (token) {
+				case 0xB1: // fraction
+				case 0x8D: // root
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		#endregion
+
 		#region Selection
 
 		private List<TextBounds> GetTextBounds() {
@@ -624,10 +651,8 @@ namespace Sharp.EL9300 {
 
 			// Find the previous two-operand operator to move before
 			while (previousSubexpression > 0) {
-				switch (equation[--previousSubexpression]) {
-					case 0x8D: // root
-					case 0xB1: // fraction
-						return MoveCursorBefore(previousSubexpression);
+				if (IsOperatorTokenWithTwoSubexpressions(equation[--previousSubexpression])) {
+					return MoveCursorBefore(previousSubexpression);
 				}
 			}
 			return false;
@@ -683,10 +708,8 @@ namespace Sharp.EL9300 {
 
 			// Find the next two-operand operator to move after
 			while (nextSubexpression < equation.Length - 1) {
-				switch (equation[++nextSubexpression]) {
-					case 0x8D: // root
-					case 0xB1: // fraction
-						return MoveCursorAfter(nextSubexpression);
+				if (IsOperatorTokenWithTwoSubexpressions(equation[++nextSubexpression])) {
+					return MoveCursorAfter(nextSubexpression);
 				}
 			}
 			return false;
@@ -698,66 +721,66 @@ namespace Sharp.EL9300 {
 
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
-			switch (token) {
-				case 0x8D: // Root
-				case 0xB1: // Fraction
+			if (IsOperatorTokenWithTwoSubexpressions(token)) {
 
-					var argument1Start = selectionStart;
-					var argument1End = selectionStart;
-					var argument2Start = selectionStart;
-					var argument2End = selectionStart;
+				// [ op1 ] token [ op2 ]
 
-					newEquation = new byte[equation.Length + 5];
+				var argument1Start = selectionStart;
+				var argument1End = selectionStart;
+				var argument2Start = selectionStart;
+				var argument2End = selectionStart;
 
-					Array.Copy(equation, 0, newEquation, 0, argument1Start);
-					newEquation[argument1Start + 0] = 0x3C;
+				newEquation = new byte[equation.Length + 5];
 
-					Array.Copy(equation, argument1Start, newEquation, argument1Start + 1, argument1End - argument1Start);
+				Array.Copy(equation, 0, newEquation, 0, argument1Start);
+				newEquation[argument1Start + 0] = 0x3C;
 
-					newEquation[argument1End + 1] = 0x3D;
+				Array.Copy(equation, argument1Start, newEquation, argument1Start + 1, argument1End - argument1Start);
 
-					newEquation[argument2Start + 2] = token;
-					newEquation[argument2Start + 3] = 0x3C;
+				newEquation[argument1End + 1] = 0x3D;
 
-					Array.Copy(equation, argument2Start, newEquation, argument2Start + 4, argument2End - argument2Start);
+				newEquation[argument2Start + 2] = token;
+				newEquation[argument2Start + 3] = 0x3C;
 
-					newEquation[argument2End + 4] = 0x3D;
+				Array.Copy(equation, argument2Start, newEquation, argument2Start + 4, argument2End - argument2Start);
 
-					Array.Copy(equation, argument2End, newEquation, argument2End + 5, equation.Length - argument2End);
+				newEquation[argument2End + 4] = 0x3D;
 
-					return UpdateEquation(newEquation, argument1Start + 1);
-				case 0x89: // ^
-				case 0x92: // 10^
-				case 0x93: // e^
-				case 0xA1: // Square root
-				case 0xA3: // |abs|
+				Array.Copy(equation, argument2End, newEquation, argument2End + 5, equation.Length - argument2End);
 
-					var argumentStart = selectionStart;
-					var argumentEnd = selectionStart;
+				return UpdateEquation(newEquation, argument1Start + 1);
+			} else if (IsOperatorTokenWithOneSubexpression(token)) {
 
-					newEquation = new byte[equation.Length + 3];
+				// token [ op ]
 
-					Array.Copy(equation, 0, newEquation, 0, argumentStart);
+				var argumentStart = selectionStart;
+				var argumentEnd = selectionStart;
 
-					newEquation[argumentStart + 0] = token;
-					newEquation[argumentStart + 1] = 0x3C;
+				newEquation = new byte[equation.Length + 3];
 
-					Array.Copy(equation, argumentStart, newEquation, argumentStart + 2, argumentEnd - argumentStart);
+				Array.Copy(equation, 0, newEquation, 0, argumentStart);
 
-					newEquation[argumentEnd + 2] = 0x3D;
+				newEquation[argumentStart + 0] = token;
+				newEquation[argumentStart + 1] = 0x3C;
 
-					Array.Copy(equation, argumentEnd, newEquation, argumentEnd + 3, equation.Length - argumentEnd);
+				Array.Copy(equation, argumentStart, newEquation, argumentStart + 2, argumentEnd - argumentStart);
 
-					return UpdateEquation(newEquation, argumentStart + 2);
-				default:
+				newEquation[argumentEnd + 2] = 0x3D;
 
-					newEquation = new byte[equation.Length + 1];
+				Array.Copy(equation, argumentEnd, newEquation, argumentEnd + 3, equation.Length - argumentEnd);
 
-					Array.Copy(equation, 0, newEquation, 0, selectionStart);
-					newEquation[selectionStart] = token;
-					Array.Copy(equation, selectionStart, newEquation, selectionStart + 1, equation.Length - selectionStart);
+				return UpdateEquation(newEquation, argumentStart + 2);
+			} else {
 
-					return UpdateEquation(newEquation, selectionStart + 1);
+				// token
+
+				newEquation = new byte[equation.Length + 1];
+
+				Array.Copy(equation, 0, newEquation, 0, selectionStart);
+				newEquation[selectionStart] = token;
+				Array.Copy(equation, selectionStart, newEquation, selectionStart + 1, equation.Length - selectionStart);
+
+				return UpdateEquation(newEquation, selectionStart + 1);
 			}
 		}
 
@@ -777,11 +800,17 @@ namespace Sharp.EL9300 {
 			// Check it's in range
 			if (toRemove < 0 || toRemove >= equation.Length) return false;
 
-			// Are we backspacing at the start of a subexpression?
-			if (equation[toRemove] == 0x3C && backwards) {
+			// Are we backspacing at the start of a subexpression, or deleting at the end of a subexpression?
+			if ((equation[toRemove] == 0x3C && backwards) || (equation[toRemove] == 0x3D && toRemove < equation.Length - 2 && equation[toRemove + 2] == 0x3C && !backwards)) {
+
+				var subexpressionStart = toRemove;
+
+				// If deleting forwards, we need to make sure we're on the other side of the potential operator
+				if (!backwards) subexpressionStart += 2;
+
 				// Find the matching end of the subexpression
 				var subexpressionCount = 0;
-				var subexpressionEnd = toRemove;
+				var subexpressionEnd = subexpressionStart;
 				while (subexpressionEnd < equation.Length) {
 					if (equation[subexpressionEnd] == 0x3C) {
 						++subexpressionCount;
@@ -790,49 +819,43 @@ namespace Sharp.EL9300 {
 					}
 					++subexpressionEnd;
 				}
+
 				// Did we find the matching end and is there an operator before the subexpression?
-				if (subexpressionCount == 0 && toRemove >= 1)
-					switch (equation[toRemove - 1]) {
-						case 0x89: // ^
-						case 0x92: // 10^
-						case 0x93: // e^
-						case 0xA1: // sqrt
-						case 0xA3: // |abs|
-								   // We can remove an operator byte and two bytes surrounding the subexpression
-							newEquation = new byte[equation.Length - 3];
-							Array.Copy(equation, 0, newEquation, 0, toRemove - 1);
-							Array.Copy(equation, toRemove + 1, newEquation, toRemove - 1, subexpressionEnd - toRemove - 1);
-							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
+				if (subexpressionCount == 0 && subexpressionStart >= 1) {
+					if (IsOperatorTokenWithOneSubexpression(equation[subexpressionStart - 1])) {
 
-							return UpdateEquation(newEquation, toRemove - 1);
-						case 0xB1: // fraction
-						case 0x8D: // root
-							if (toRemove > 2 && equation[toRemove - 2] == 0x3D) {
-								// Work backwards to find the subexpression before the fraction bar/root sign
-								var precedingSubexpressionCount = 0;
-								var precedingSubexpressionStart = toRemove - 2;
-								while (precedingSubexpressionStart >= 0) {
-									if (equation[precedingSubexpressionStart] == 0x3D) {
-										++precedingSubexpressionCount;
-									} else if (equation[precedingSubexpressionStart] == 0x3C) {
-										if (--precedingSubexpressionCount <= 0) break;
-									}
-									--precedingSubexpressionStart;
-								}
-								if (precedingSubexpressionCount == 0) {
-									// Remove the central fraction bar/root sign, as well as the surrounding subexpression marks
-									newEquation = new byte[equation.Length - 5];
+						// We can remove an operator byte and two bytes surrounding the subexpression
+						newEquation = new byte[equation.Length - 3];
+						Array.Copy(equation, 0, newEquation, 0, subexpressionStart - 1);
+						Array.Copy(equation, subexpressionStart + 1, newEquation, subexpressionStart - 1, subexpressionEnd - subexpressionStart - 1);
+						Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
 
-									Array.Copy(equation, 0, newEquation, 0, precedingSubexpressionStart);
-									Array.Copy(equation, precedingSubexpressionStart + 1, newEquation, precedingSubexpressionStart, toRemove - precedingSubexpressionStart - 3);
-									Array.Copy(equation, toRemove + 1, newEquation, toRemove - 3, subexpressionEnd - toRemove - 1);
-									Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 4, equation.Length - subexpressionEnd - 1);
-
-									return UpdateEquation(newEquation, toRemove - 3);
-								}
+						return UpdateEquation(newEquation, subexpressionStart - 1);
+					} else if (IsOperatorTokenWithTwoSubexpressions(equation[subexpressionStart - 1]) && subexpressionStart > 2 && equation[subexpressionStart - 2] == 0x3D) {
+						// Work backwards to find the subexpression before the fraction bar/root sign
+						var precedingSubexpressionCount = 0;
+						var precedingSubexpressionStart = subexpressionStart - 2;
+						while (precedingSubexpressionStart >= 0) {
+							if (equation[precedingSubexpressionStart] == 0x3D) {
+								++precedingSubexpressionCount;
+							} else if (equation[precedingSubexpressionStart] == 0x3C) {
+								if (--precedingSubexpressionCount <= 0) break;
 							}
-							break;
+							--precedingSubexpressionStart;
+						}
+						if (precedingSubexpressionCount == 0) {
+							// Remove the central fraction bar/root sign, as well as the surrounding subexpression marks
+							newEquation = new byte[equation.Length - 5];
+
+							Array.Copy(equation, 0, newEquation, 0, precedingSubexpressionStart);
+							Array.Copy(equation, precedingSubexpressionStart + 1, newEquation, precedingSubexpressionStart, subexpressionStart - precedingSubexpressionStart - 3);
+							Array.Copy(equation, subexpressionStart + 1, newEquation, subexpressionStart - 3, subexpressionEnd - subexpressionStart - 1);
+							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 4, equation.Length - subexpressionEnd - 1);
+
+							return UpdateEquation(newEquation, subexpressionStart - 3);
+						}
 					}
+				}
 			}
 
 			switch (equation[toRemove]) {
