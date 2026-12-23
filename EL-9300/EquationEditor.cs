@@ -252,6 +252,10 @@ namespace Sharp.EL9300 {
 					case 0xFF: // End of equation
 						// Mark the insertion point at the end of the equation
 						textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+						// If it's an empty equation, set a minimum height at least
+						if (index == startIndex + 1) {
+							bounds = RectangleF.Union(bounds, new RectangleF(origin.X, origin.Y - ex.Height / 2, 0, ex.Height));
+						}
 						goto finished;
 					case 0xBB: // Open bracket
 						var openBracketIndex = index - 1;
