@@ -347,8 +347,23 @@ namespace Sharp.EL9300 {
 								bounds = RectangleF.Union(bounds, powerBaseBounds);
 
 							} else {
+
 								// Still store text bounds for selection/editing
 								textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
+
+								// If we're right at the start, insert a placeholder power base
+								if (index == startIndex + 1) {
+
+									var placeholderSize = ex;
+									var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
+									
+									if (draw) {
+										graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+									}
+
+									powerBaseBounds = placeholderBounds;
+									origin.X += ex.Width;
+								}
 							}
 
 							// Moved into the subexpression
