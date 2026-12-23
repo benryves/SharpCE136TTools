@@ -328,19 +328,24 @@ namespace Sharp.EL9300 {
 							goto default;
 						} else {
 
+							// Store the bounds for the base of the power, e.g. the 10 or e symbol.
+							var powerBaseBounds = lastBounds;
+
 							// Draw the base of the power
 							var powerBase = Symbols.FromPlainText(Tokeniser.GetString(equation, index - 1, 1)).TrimEnd('^');
 							if (powerBase.Length > 0) {
 								var powerBaseSize = graphics.MeasureString(powerBase, Font, 0, StringFormat.GenericTypographic);
-								var powerBaseBounds = new RectangleF(origin.X, origin.Y - powerBaseSize.Height / 2, powerBaseSize.Width, powerBaseSize.Height);
+								powerBaseBounds = new RectangleF(origin.X, origin.Y - powerBaseSize.Height / 2, powerBaseSize.Width, powerBaseSize.Height);
 								if (draw) {
 									graphics.DrawString(powerBase, Font, Brushes.Black, origin.X, origin.Y - powerBaseSize.Height / 2, StringFormat.GenericTypographic);
 								}
 								// Store text bounds for selection/editing
 								textBounds?.Add(new TextBounds(index - 1, powerBaseBounds));
+								
 								// Advance bounds
 								origin.X += powerBaseBounds.Width;
 								bounds = RectangleF.Union(bounds, powerBaseBounds);
+
 							} else {
 								// Still store text bounds for selection/editing
 								textBounds?.Add(new TextBounds(index - 1, new RectangleF(origin.X, origin.Y - ex.Height / 2, ex.Width, ex.Height)));
@@ -355,7 +360,7 @@ namespace Sharp.EL9300 {
 
 							// Align the bottom edge of the power with the top edge of the previous bounds, plus an overlap of half an x-height.
 							var powerOverlap = ex.Height / 2;
-							var powerOffset = (lastBounds.Top - powerBounds.Bottom) + powerOverlap;
+							var powerOffset = (powerBaseBounds.Top - powerBounds.Bottom) + powerOverlap;
 							powerBounds.Y += powerOffset;
 
 							// Reset and draw
