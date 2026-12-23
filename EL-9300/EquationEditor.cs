@@ -566,22 +566,27 @@ namespace Sharp.EL9300 {
 
 		public bool MoveCursorUp() {
 			var previousSubexpression = SelectionStart;
+
+			// Move one level out of the current subexpression
+			var subexpressionDepth = 0;
+			while (previousSubexpression > 0 && subexpressionDepth != -1) {
+				switch (equation[--previousSubexpression]) {
+					case 0x3C:
+						--subexpressionDepth;
+						break;
+					case 0x3D:
+						++subexpressionDepth;
+						break;
+				}
+			}
+			if (subexpressionDepth != -1) return false;
+
+			// Find the previous two-operand operator to move before
 			while (previousSubexpression > 0) {
 				switch (equation[--previousSubexpression]) {
-					case 0x3D:
-						return false;
-					case 0x3C:
-						if (previousSubexpression > 1 && equation[previousSubexpression - 2] == 0x3D) {
-							switch (equation[previousSubexpression - 1]) {
-								case 0xB1: // fraction
-								case 0xA1: // root
-									return MoveCursorBefore(previousSubexpression - 1);
-								default:
-									return false;
-							}
-						} else {
-							return false;
-						}
+					case 0x8D: // root
+					case 0xB1: // fraction
+						return MoveCursorBefore(previousSubexpression);
 				}
 			}
 			return false;
@@ -620,22 +625,27 @@ namespace Sharp.EL9300 {
 
 		public bool MoveCursorDown() {
 			var nextSubexpression = SelectionStart - 1;
-			while (nextSubexpression < equation.Length - 1) {
+
+			// Move one level out of the current subexpression
+			var subexpressionDepth = 0;
+			while (nextSubexpression < equation.Length - 1 && subexpressionDepth != -1) {
 				switch (equation[++nextSubexpression]) {
 					case 0x3C:
-						return false;
+						++subexpressionDepth;
+						break;
 					case 0x3D:
-						if (nextSubexpression < equation.Length - 2 && equation[nextSubexpression + 2] == 0x3C) {
-							switch (equation[nextSubexpression + 1]) {
-								case 0xB1: // fraction
-								case 0xA1: // root
-									return MoveCursorAfter(nextSubexpression + 1);
-								default:
-									return false;
-							}
-						} else {
-							return false;
-						}
+						--subexpressionDepth;
+						break;
+				}
+			}
+			if (subexpressionDepth != -1) return false;
+
+			// Find the next two-operand operator to move after
+			while (nextSubexpression < equation.Length - 1) {
+				switch (equation[++nextSubexpression]) {
+					case 0x8D: // root
+					case 0xB1: // fraction
+						return MoveCursorAfter(nextSubexpression);
 				}
 			}
 			return false;
