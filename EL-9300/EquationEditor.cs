@@ -7,6 +7,21 @@ using System.Windows.Forms;
 namespace Sharp.EL9300 {
 	public partial class EquationEditor : UserControl {
 
+		#region Types
+
+		private struct TextBounds {
+			public int Index;
+			public RectangleF Bounds;
+			public TextBounds(int index, RectangleF bounds) {
+				Index = index;
+				Bounds = bounds;
+			}
+		}
+
+		#endregion
+
+		#region Properties
+
 		public event EventHandler EquationChanged;
 
 		protected virtual void OnEquationChanged(EventArgs e) {
@@ -92,22 +107,21 @@ namespace Sharp.EL9300 {
 			if (selectionChanged) OnSelectionChanged(new EventArgs());
 
 			return true;
-			
+
 		}
 
-		private struct TextBounds {
-			public int Index;
-			public RectangleF Bounds;
-			public TextBounds(int index, RectangleF bounds) {
-				Index = index;
-				Bounds = bounds;
-			}
-		}
+		#endregion
+
+		#region Constructor
 
 		public EquationEditor() {
 			InitializeComponent();
 			SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.OptimizedDoubleBuffer, true);
 		}
+
+		#endregion
+
+		#region Painting
 
 		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, int end = -1, bool draw = true, List<TextBounds> textBounds = null) {
 
@@ -287,7 +301,7 @@ namespace Sharp.EL9300 {
 							index = openBracketIndex + 1;
 							var insideBrackets = Draw(graphics, origin, ref index, closeBracketIndex, false);
 							insideBrackets.Width += ex.Width * 2;
-							
+
 							// Redraw the bracketed content for real
 							index = openBracketIndex + 1;
 							Draw(graphics, new PointF(origin.X + ex.Width, origin.Y), ref index, closeBracketIndex, draw, textBounds);
@@ -312,7 +326,7 @@ namespace Sharp.EL9300 {
 							// Update the bounds for the bracket content
 							lastBounds = insideBrackets;
 							bounds = RectangleF.Union(bounds, insideBrackets);
-							
+
 							// Move past the close bracket
 							index = closeBracketIndex + 1;
 							origin.X += insideBrackets.Width;
@@ -345,7 +359,7 @@ namespace Sharp.EL9300 {
 								}
 								// Store text bounds for selection/editing
 								textBounds?.Add(new TextBounds(index - 1, powerBaseBounds));
-								
+
 								// Advance bounds
 								origin.X += powerBaseBounds.Width;
 								bounds = RectangleF.Union(bounds, powerBaseBounds);
@@ -360,7 +374,7 @@ namespace Sharp.EL9300 {
 
 									var placeholderSize = ex;
 									var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
-									
+
 									if (draw) {
 										graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
 									}
@@ -502,29 +516,22 @@ namespace Sharp.EL9300 {
 		}
 
 		private List<TextBounds> Draw(Graphics graphics, bool draw = true) {
-			
+
 			// Set graphics drawing mode
 			graphics.SmoothingMode = SmoothingMode.HighQuality;
 
 			// Initial draw to get bounds
 			int index = 0;
 			var bounds = Draw(graphics, new PointF(-Padding.Left, -Padding.Top), ref index, -1, false);
-			
+
 			// Reset and redraw for real
 			index = 0;
 			var textBounds = new List<TextBounds>(Equation.Length);
 			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, -1, draw, textBounds);
 
 			return textBounds;
-			
-		}
 
-		private List<TextBounds> GetTextBounds() {
-			using (var graphics = CreateGraphics()) {
-				return Draw(graphics, false);
-			}
 		}
-
 
 		protected override void OnPaint(PaintEventArgs e) {
 			try {
@@ -543,17 +550,27 @@ namespace Sharp.EL9300 {
 			}
 		}
 
-		protected override bool IsInputKey(Keys keyData) {
-			switch (keyData) {
-				case Keys.Left:
-				case Keys.Right:
-				case Keys.Home:
-				case Keys.End:
-				case Keys.Up:
-				case Keys.Down:
-					return true;
-				default:
-					return base.IsInputKey(keyData);
+		#endregion
+
+		#region Selection
+
+		private List<TextBounds> GetTextBounds() {
+			using (var graphics = CreateGraphics()) {
+				return Draw(graphics, false);
+			}
+		}
+
+		private int GetTokenIndexFromPosition(Point pt) {
+			var textBounds = GetTextBounds();
+			if (textBounds.Count > 0) {
+				textBounds.Sort((a, b) => {
+					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
+					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
+					return (ao.Left * ao.Left + ao.Top * ao.Top /*+ ao.Right * ao.Right*/ + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top /*+ bo.Right * bo.Right*/ + bo.Bottom * bo.Bottom);
+				});
+				return textBounds[0].Index;
+			} else {
+				return -1;
 			}
 		}
 
@@ -675,6 +692,9 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
+		#endregion
+
+		#region Insertion
 
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
@@ -691,7 +711,7 @@ namespace Sharp.EL9300 {
 
 					Array.Copy(equation, 0, newEquation, 0, argument1Start);
 					newEquation[argument1Start + 0] = 0x3C;
-					
+
 					Array.Copy(equation, argument1Start, newEquation, argument1Start + 1, argument1End - argument1Start);
 
 					newEquation[argument1End + 1] = 0x3D;
@@ -718,7 +738,7 @@ namespace Sharp.EL9300 {
 					newEquation = new byte[equation.Length + 3];
 
 					Array.Copy(equation, 0, newEquation, 0, argumentStart);
-					
+
 					newEquation[argumentStart + 0] = token;
 					newEquation[argumentStart + 1] = 0x3C;
 
@@ -730,7 +750,7 @@ namespace Sharp.EL9300 {
 
 					return UpdateEquation(newEquation, argumentStart + 2);
 				default:
-					
+
 					newEquation = new byte[equation.Length + 1];
 
 					Array.Copy(equation, 0, newEquation, 0, selectionStart);
@@ -740,6 +760,10 @@ namespace Sharp.EL9300 {
 					return UpdateEquation(newEquation, selectionStart + 1);
 			}
 		}
+
+		#endregion
+
+		#region Deletion
 
 		public bool DeleteToken(bool backwards = false) {
 
@@ -774,12 +798,12 @@ namespace Sharp.EL9300 {
 						case 0x93: // e^
 						case 0xA1: // sqrt
 						case 0xA3: // |abs|
-							// We can remove an operator byte and two bytes surrounding the subexpression
+								   // We can remove an operator byte and two bytes surrounding the subexpression
 							newEquation = new byte[equation.Length - 3];
 							Array.Copy(equation, 0, newEquation, 0, toRemove - 1);
 							Array.Copy(equation, toRemove + 1, newEquation, toRemove - 1, subexpressionEnd - toRemove - 1);
 							Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
-							
+
 							return UpdateEquation(newEquation, toRemove - 1);
 						case 0xB1: // fraction
 						case 0x8D: // root
@@ -838,6 +862,24 @@ namespace Sharp.EL9300 {
 			return UpdateEquation(newEquation, toRemove);
 		}
 
+		#endregion
+
+		#region Key Handling
+
+		protected override bool IsInputKey(Keys keyData) {
+			switch (keyData) {
+				case Keys.Left:
+				case Keys.Right:
+				case Keys.Home:
+				case Keys.End:
+				case Keys.Up:
+				case Keys.Down:
+					return true;
+				default:
+					return base.IsInputKey(keyData);
+			}
+		}
+
 		protected override void OnKeyDown(KeyEventArgs e) {
 			switch (e.KeyData) {
 				case Keys.Left:
@@ -894,32 +936,12 @@ namespace Sharp.EL9300 {
 			if (!e.Handled) {
 				base.OnKeyPress(e);
 			}
-			
+
 		}
 
-		protected override void OnGotFocus(EventArgs e) {
-			Invalidate();
-			base.OnGotFocus(e);
-		}
+		#endregion
 
-		protected override void OnLostFocus(EventArgs e) {
-			Invalidate();
-			base.OnLostFocus(e);
-		}
-
-		private int GetTokenIndexFromPosition(Point pt) {
-			var textBounds = GetTextBounds();
-			if (textBounds.Count > 0) {
-				textBounds.Sort((a, b) => {
-					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
-					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
-					return (ao.Left * ao.Left + ao.Top * ao.Top /*+ ao.Right * ao.Right*/ + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top /*+ bo.Right * bo.Right*/ + bo.Bottom * bo.Bottom);
-				});
-				return textBounds[0].Index;
-			} else {
-				return -1;
-			}
-		}
+		#region Mouse Handling
 
 		protected override void OnMouseDown(MouseEventArgs e) {
 			base.OnMouseDown(e);
@@ -938,5 +960,22 @@ namespace Sharp.EL9300 {
 				}
 			}
 		}
+
+		#endregion
+
+		#region Focus
+
+		protected override void OnGotFocus(EventArgs e) {
+			Invalidate();
+			base.OnGotFocus(e);
+		}
+
+		protected override void OnLostFocus(EventArgs e) {
+			Invalidate();
+			base.OnLostFocus(e);
+		}
+
+		#endregion
+
 	}
 }
