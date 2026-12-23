@@ -32,6 +32,7 @@
 			this.Font = new System.Drawing.Font("Courier New", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.Margin = new System.Windows.Forms.Padding(5, 4, 5, 4);
 			this.Name = "EquationEditor";
+			this.Padding = new System.Windows.Forms.Padding(3);
 			this.Size = new System.Drawing.Size(250, 208);
 			this.ResumeLayout(false);
 

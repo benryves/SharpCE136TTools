@@ -508,7 +508,7 @@ namespace Sharp.EL9300 {
 
 			// Initial draw to get bounds
 			int index = 0;
-			var bounds = Draw(graphics, new PointF(0, 0), ref index, -1, false);
+			var bounds = Draw(graphics, new PointF(-Padding.Left, -Padding.Top), ref index, -1, false);
 			
 			// Reset and redraw for real
 			index = 0;
