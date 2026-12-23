@@ -329,7 +329,7 @@ namespace Sharp.EL9300 {
 						} else {
 
 							// Draw the base of the power
-							var powerBase = Tokeniser.GetString(equation, index - 1, 1).TrimEnd('^');
+							var powerBase = Symbols.FromPlainText(Tokeniser.GetString(equation, index - 1, 1)).TrimEnd('^');
 							if (powerBase.Length > 0) {
 								var powerBaseSize = graphics.MeasureString(powerBase, Font, 0, StringFormat.GenericTypographic);
 								var powerBaseBounds = new RectangleF(origin.X, origin.Y - powerBaseSize.Height / 2, powerBaseSize.Width, powerBaseSize.Height);
@@ -836,6 +836,9 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.E | Keys.Control:
 					e.Handled = InsertToken(0x93);
+					break;
+				case Keys.E | Keys.Control | Keys.Shift:
+					e.Handled = InsertToken(0x92);
 					break;
 				case Keys.Oem2 | Keys.Control:
 					e.Handled = InsertToken(0xB1);
