@@ -723,16 +723,60 @@ namespace Sharp.EL9300 {
 
 		#region Insertion
 
+		static bool IsOperandBreakingToken(byte token) {
+			switch (token) {
+				case 0x3C: // subexpression start
+				case 0x3D: // subexpression end
+				case 0xB2: // *
+				case 0xB3: // /
+				case 0xB4: // +
+				case 0xB5: // -
+				case 0xBA: // )
+				case 0xBB: // (
+				case 0xC5: // =
+				case 0xFF:
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		int FindOperandEnd(int operandStart) {
+			var operandEnd = operandStart;
+			while (operandEnd < equation.Length) {
+				if (IsOperandBreakingToken(equation[operandEnd])) {
+					return operandEnd;
+				} else if (operandEnd == equation.Length - 1) {
+					return operandEnd;
+				} else {
+					++operandEnd;
+				}
+			}
+			return equation.Length - 1;
+		}
+
+		int FindOperandStart(int operandEnd) {
+			var operandStart = operandEnd;
+			while (operandStart > 0) {
+				if (IsOperandBreakingToken(equation[operandStart - 1])) {
+					return operandStart;
+				} else {
+					--operandStart;
+				}
+			}
+			return 0;
+		}
+
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
 			if (IsOperatorTokenWithTwoSubexpressions(token)) {
 
 				// [ op1 ] token [ op2 ]
 
-				var argument1Start = selectionStart;
+				var argument1Start = FindOperandStart(selectionStart);
 				var argument1End = selectionStart;
 				var argument2Start = selectionStart;
-				var argument2End = selectionStart;
+				var argument2End = FindOperandEnd(selectionStart);
 
 				newEquation = new byte[equation.Length + 5];
 
@@ -752,13 +796,14 @@ namespace Sharp.EL9300 {
 
 				Array.Copy(equation, argument2End, newEquation, argument2End + 5, equation.Length - argument2End);
 
-				return UpdateEquation(newEquation, argument1Start + 1);
+				return UpdateEquation(newEquation, argument2Start + 4);
+
 			} else if (IsOperatorTokenWithOneSubexpression(token)) {
 
 				// token [ op ]
 
 				var argumentStart = selectionStart;
-				var argumentEnd = selectionStart;
+				var argumentEnd = FindOperandEnd(selectionStart);
 
 				newEquation = new byte[equation.Length + 3];
 
