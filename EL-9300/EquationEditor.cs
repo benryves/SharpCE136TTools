@@ -858,6 +858,36 @@ namespace Sharp.EL9300 {
 				}
 			}
 
+			// Are we deleting an operator token that has a single operand?
+			if (!backwards && IsOperatorTokenWithOneSubexpression(equation[toRemove]) && toRemove < equation.Length - 2 && equation[toRemove + 1] == 0x3C) {
+
+				// Find the end of the subexpression
+				var subexpressionStart = toRemove + 1;
+				var subexpressionEnd = subexpressionStart;
+				var subexpressionCount = 0;
+
+				while (subexpressionEnd < equation.Length) {
+					if (equation[subexpressionEnd] == 0x3C) {
+						++subexpressionCount;
+					} else if (equation[subexpressionEnd] == 0x3D) {
+						if (--subexpressionCount <= 0) break;
+					}
+					++subexpressionEnd;
+				}
+
+				if (subexpressionCount == 0 && subexpressionEnd < equation.Length) {
+
+					// We can remove an operator byte and two bytes surrounding the subexpression
+					newEquation = new byte[equation.Length - 3];
+					Array.Copy(equation, 0, newEquation, 0, subexpressionStart - 1);
+					Array.Copy(equation, subexpressionStart + 1, newEquation, subexpressionStart - 1, subexpressionEnd - subexpressionStart - 1);
+					Array.Copy(equation, subexpressionEnd + 1, newEquation, subexpressionEnd - 2, equation.Length - subexpressionEnd - 1);
+
+					return UpdateEquation(newEquation, subexpressionStart - 1);
+
+				}
+			}
+
 			switch (equation[toRemove]) {
 				case 0x3C:
 				case 0x3D:
