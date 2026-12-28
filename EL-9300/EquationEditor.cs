@@ -581,6 +581,24 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		static bool IsOperandBreakingToken(byte token) {
+			switch (token) {
+				case 0x3C: // subexpression start
+				case 0x3D: // subexpression end
+				case 0xB2: // *
+				case 0xB3: // /
+				case 0xB4: // +
+				case 0xB5: // -
+				case 0xBA: // )
+				case 0xBB: // (
+				case 0xC5: // =
+				case 0xFF:
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		#endregion
 
 		#region Selection
@@ -723,28 +741,59 @@ namespace Sharp.EL9300 {
 
 		#region Insertion
 
-		static bool IsOperandBreakingToken(byte token) {
-			switch (token) {
-				case 0x3C: // subexpression start
-				case 0x3D: // subexpression end
-				case 0xB2: // *
-				case 0xB3: // /
-				case 0xB4: // +
-				case 0xB5: // -
-				case 0xBA: // )
-				case 0xBB: // (
-				case 0xC5: // =
-				case 0xFF:
-					return true;
-				default:
-					return false;
+		int FindSubexpressionEnd(int subexpressionStart) {
+			if (equation[subexpressionStart] != 0x3C) return -1;
+			var subexpressionEnd = subexpressionStart;
+			var subexpressionDepth = 0;
+			while (subexpressionEnd < equation.Length) {
+				if (equation[subexpressionEnd] == 0x3C) {
+					++subexpressionDepth;
+				} else if (equation[subexpressionEnd] == 0x3D) {
+					--subexpressionDepth;
+					if (subexpressionDepth <= 0) break;
+				}
+				++subexpressionEnd;
+			}
+			if (subexpressionDepth == 0 && subexpressionEnd < equation.Length) {
+				return subexpressionEnd;
+			} else {
+				return -1;
+			}
+		}
+
+		int FindSubexpressionStart(int subexpressionEnd) {
+			if (equation[subexpressionEnd] != 0x3D) return -1;
+			var subexpressionStart = subexpressionEnd;
+			var subexpressionDepth = 0;
+			while (subexpressionStart >= 0) {
+				if (equation[subexpressionStart] == 0x3D) {
+					++subexpressionDepth;
+				} else if (equation[subexpressionStart] == 0x3C) {
+					--subexpressionDepth;
+					if (subexpressionDepth <= 0) break;
+				}
+				--subexpressionStart;
+			}
+			if (subexpressionDepth == 0 && subexpressionStart >= 0) {
+				return subexpressionStart;
+			} else {
+				return -1;
 			}
 		}
 
 		int FindOperandEnd(int operandStart) {
 			var operandEnd = operandStart;
 			while (operandEnd < equation.Length) {
-				if (IsOperandBreakingToken(equation[operandEnd])) {
+				if (equation[operandEnd] == 0x3C) {
+					var subexpressionEnd = FindSubexpressionEnd(operandEnd);
+					if (subexpressionEnd < 0) {
+						return operandEnd;
+					} else if (subexpressionEnd >= equation.Length - 1) {
+						return subexpressionEnd;
+					} else {
+						operandEnd = subexpressionEnd + 1;
+					}
+				} else if (IsOperandBreakingToken(equation[operandEnd])) {
 					return operandEnd;
 				} else if (operandEnd == equation.Length - 1) {
 					return operandEnd;
@@ -758,7 +807,16 @@ namespace Sharp.EL9300 {
 		int FindOperandStart(int operandEnd) {
 			var operandStart = operandEnd;
 			while (operandStart > 0) {
-				if (IsOperandBreakingToken(equation[operandStart - 1])) {
+				if (equation[operandStart - 1] == 0x3D) {
+					var subexpressionStart = FindSubexpressionStart(operandStart - 1);
+					if (subexpressionStart < 0) {
+						return operandStart;
+					} else if (subexpressionStart < 1) {
+						return subexpressionStart;
+					} else {
+						operandStart = subexpressionStart;
+					}
+				} else if (IsOperandBreakingToken(equation[operandStart - 1])) {
 					return operandStart;
 				} else {
 					--operandStart;
