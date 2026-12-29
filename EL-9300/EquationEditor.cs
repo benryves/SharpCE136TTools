@@ -895,6 +895,65 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
+		public void ScrollToCaret() {
+
+			using (var g = CreateGraphics()) {
+				
+				var textBounds = new List<TextBounds>(equation.Length);
+				var drawBounds = Draw(g, false, textBounds);
+
+				if (textBounds.Count > 0) {
+
+					// Find the text bounds
+					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
+					var cursorBounds = textBounds[0].Bounds;
+					cursorBounds.Offset(-cursorBounds.Width / 2, 0f);
+
+					// Find the display bounds and current scroll position
+					var displayBounds = ClientRectangle;
+					var scroll = AutoScrollPosition;
+
+					// Scroll coordinates are returned as negative
+					scroll.X = -scroll.X;
+					scroll.Y = -scroll.Y;
+
+					// Keep track of the original scroll value to track changes
+					var originalScroll = scroll;
+
+					// Check if scrolled off bottom
+					if (cursorBounds.Bottom > displayBounds.Bottom) {
+						scroll.Y += (int)Math.Ceiling(cursorBounds.Bottom - displayBounds.Bottom);
+						cursorBounds.Offset(0, originalScroll.Y - scroll.Y);
+					}
+					// Check if scrolled off top
+					if (cursorBounds.Top < displayBounds.Top) {
+						scroll.Y += (int)Math.Ceiling(cursorBounds.Top - displayBounds.Top);
+						cursorBounds.Offset(0, originalScroll.Y - scroll.Y);
+					}
+					// Check if scrolled off right
+					if (cursorBounds.Right > displayBounds.Right) {
+						scroll.X += (int)Math.Ceiling(cursorBounds.Right - displayBounds.Right);
+						cursorBounds.Offset(originalScroll.X - scroll.X, 0);
+					}
+					// Check if scrolled off left
+					if (cursorBounds.Left < displayBounds.Left) {
+						scroll.X += (int)Math.Ceiling(cursorBounds.Left - displayBounds.Left);
+						cursorBounds.Offset(originalScroll.X - scroll.X, 0);
+					}
+
+					// Clamp the scroll position
+					scroll.X = Math.Min(Math.Max(scroll.X, HorizontalScroll.Minimum), HorizontalScroll.Maximum);
+					scroll.Y = Math.Min(Math.Max(scroll.Y, VerticalScroll.Minimum), VerticalScroll.Maximum);
+
+					// Has the scroll moved?
+					if (scroll != originalScroll) {
+						AutoScrollPosition = scroll;
+					}
+					
+				}
+			}
+		}
+
 		#endregion
 
 		#region Insertion
@@ -1160,6 +1219,9 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.Delete:
 					e.Handled = DeleteToken(false);
+					break;
+				case Keys.C | Keys.Control:
+					e.Handled = true;
 					break;
 				default:
 					base.OnKeyDown(e);
