@@ -504,7 +504,7 @@ namespace Sharp.EL9300 {
 			return bounds;
 		}
 
-		private List<TextBounds> Draw(Graphics graphics, bool draw = true) {
+		private RectangleF Draw(Graphics graphics, bool draw = true, List<TextBounds> textBounds = null) {
 
 			// Set graphics drawing mode
 			graphics.SmoothingMode = SmoothingMode.HighQuality;
@@ -515,17 +515,21 @@ namespace Sharp.EL9300 {
 
 			// Reset and redraw for real
 			index = 0;
-			var textBounds = new List<TextBounds>(Equation.Length);
-			Draw(graphics, new PointF(-bounds.X, -bounds.Y), ref index, -1, draw, textBounds);
+			var drawBounds = Draw(graphics, new PointF(AutoScrollPosition.X - bounds.X, AutoScrollPosition.Y - bounds.Y), ref index, -1, draw, textBounds);
 
-			return textBounds;
+			// Adjust for right/bottom padding
+			drawBounds.Width += Padding.Right;
+			drawBounds.Height += Padding.Bottom;
 
+			return drawBounds;
 		}
 
 		protected override void OnPaint(PaintEventArgs e) {
 			try {
 				e.Graphics.Clear(Color.White);
-				var textBounds = Draw(e.Graphics);
+
+				var textBounds = new List<TextBounds>(equation.Length);
+				var drawBounds = Draw(e.Graphics, true, textBounds);
 
 				if (Focused && textBounds.Count > 0) {
 					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
@@ -533,6 +537,8 @@ namespace Sharp.EL9300 {
 					e.Graphics.SmoothingMode = SmoothingMode.None;
 					e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
 				}
+
+				AutoScrollMinSize = new Size((int)Math.Ceiling(drawBounds.Width), (int)Math.Ceiling(drawBounds.Height));
 
 			} catch {
 				e.Graphics.Clear(Color.Red);
@@ -755,7 +761,9 @@ namespace Sharp.EL9300 {
 
 		private List<TextBounds> GetTextBounds() {
 			using (var graphics = CreateGraphics()) {
-				return Draw(graphics, false);
+				var textBounds = new List<TextBounds>(equation.Length);
+				Draw(graphics, false, textBounds);
+				return textBounds;
 			}
 		}
 
