@@ -392,7 +392,7 @@ namespace Sharp.EL9300 {
 
 						}
 						break;
-					case 0xA1: // root
+					case 0xA1: // square root
 						if (equation[index] != 0x3C) {
 							goto default;
 						} else {
@@ -1137,6 +1137,15 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.D6 | Keys.Control:
 					e.Handled = InsertToken(0x89);
+					break;
+				case Keys.Oem5 | Keys.Shift:
+					e.Handled = InsertToken(0xA3);
+					break;
+				case Keys.R | Keys.Control:
+					e.Handled = InsertToken(0xA1);
+					break;
+				case Keys.R | Keys.Control | Keys.Shift:
+					e.Handled = InsertToken(0x8D);
 					break;
 				case Keys.Back:
 					e.Handled = DeleteToken(true);
