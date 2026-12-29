@@ -591,6 +591,7 @@ namespace Sharp.EL9300 {
 				case 0xB5: // -
 				case 0xBA: // )
 				case 0xBB: // (
+				case 0xBE: // ,
 				case 0xC5: // =
 				case 0xFF:
 					return true;
@@ -791,13 +792,22 @@ namespace Sharp.EL9300 {
 				} else if (equation[bracketEnd] == 0xBA) {
 					--bracketDepth;
 					if (bracketDepth <= 0) break;
+				} else if (equation[bracketEnd] == 0x3D || equation[bracketEnd] == 0xFF) {
+					return bracketEnd - 1;
+				} else if (equation[bracketEnd] == 0x3C) {
+					var subexpressionEnd = FindSubexpressionEnd(bracketEnd);
+					if (subexpressionEnd < 0) {
+						return equation.Length - 1;
+					} else {
+						bracketEnd = subexpressionEnd;
+					}
 				}
 				++bracketEnd;
 			}
 			if (bracketDepth == 0 && bracketEnd < equation.Length) {
 				return bracketEnd;
 			} else {
-				return -1;
+				return equation.Length - 1;
 			}
 		}
 
@@ -811,6 +821,15 @@ namespace Sharp.EL9300 {
 				} else if (equation[bracketStart] == 0xBB) {
 					--bracketDepth;
 					if (bracketDepth <= 0) break;
+				} else if (equation[bracketStart] == 0x3C) {
+					return bracketStart + 1;
+				} else if (equation[bracketStart] == 0x3D) {
+					var subexpressionStart = FindSubexpressionStart(bracketStart);
+					if (subexpressionStart < 0) {
+						return 0;
+					} else {
+						bracketStart = subexpressionStart;
+					}
 				}
 				--bracketStart;
 			}
