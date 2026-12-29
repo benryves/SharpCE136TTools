@@ -781,6 +781,46 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		int FindBracketEnd(int bracketStart) {
+			if (equation[bracketStart] != 0xBB) return -1;
+			var bracketEnd = bracketStart;
+			var bracketDepth = 0;
+			while (bracketEnd < equation.Length) {
+				if (equation[bracketEnd] == 0xBB) {
+					++bracketDepth;
+				} else if (equation[bracketEnd] == 0xBA) {
+					--bracketDepth;
+					if (bracketDepth <= 0) break;
+				}
+				++bracketEnd;
+			}
+			if (bracketDepth == 0 && bracketEnd < equation.Length) {
+				return bracketEnd;
+			} else {
+				return -1;
+			}
+		}
+
+		int FindBracketStart(int bracketEnd) {
+			if (equation[bracketEnd] != 0xBA) return -1;
+			var bracketStart = bracketEnd;
+			var bracketDepth = 0;
+			while (bracketStart >= 0) {
+				if (equation[bracketStart] == 0xBA) {
+					++bracketDepth;
+				} else if (equation[bracketStart] == 0xBB) {
+					--bracketDepth;
+					if (bracketDepth <= 0) break;
+				}
+				--bracketStart;
+			}
+			if (bracketDepth == 0 && bracketStart >= 0) {
+				return bracketStart;
+			} else {
+				return -1;
+			}
+		}
+
 		int FindOperandEnd(int operandStart) {
 			var operandEnd = operandStart;
 			while (operandEnd < equation.Length) {
@@ -792,6 +832,15 @@ namespace Sharp.EL9300 {
 						return subexpressionEnd;
 					} else {
 						operandEnd = subexpressionEnd + 1;
+					}
+				} else if (equation[operandEnd] == 0xBB) {
+					var bracketEnd = FindBracketEnd(operandEnd);
+					if (bracketEnd < 0) {
+						return operandEnd;
+					} else if (bracketEnd >= equation.Length - 1) {
+						return bracketEnd;
+					} else {
+						operandEnd = bracketEnd + 1;
 					}
 				} else if (IsOperandBreakingToken(equation[operandEnd])) {
 					return operandEnd;
@@ -815,6 +864,15 @@ namespace Sharp.EL9300 {
 						return subexpressionStart;
 					} else {
 						operandStart = subexpressionStart;
+					}
+				} else if (equation[operandStart - 1] == 0xBA) {
+					var bracketStart = FindBracketStart(operandStart - 1);
+					if (bracketStart < 0) {
+						return operandStart;
+					} else if (bracketStart < 1) {
+						return bracketStart;
+					} else {
+						operandStart = bracketStart;
 					}
 				} else if (IsOperandBreakingToken(equation[operandStart - 1])) {
 					return operandStart;
