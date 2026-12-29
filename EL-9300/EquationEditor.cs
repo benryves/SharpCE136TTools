@@ -275,22 +275,7 @@ namespace Sharp.EL9300 {
 						var openBracketIndex = index - 1;
 
 						// Try to find the closing bracket index
-						var closeBracketIndex = openBracketIndex;
-						var bracketDepth = 0;
-						var subexpressionDepth = 0;
-						while (closeBracketIndex < end) {
-							if (equation[closeBracketIndex] == 0xBB) {
-								if (subexpressionDepth == 0) ++bracketDepth;
-							} else if (equation[closeBracketIndex] == 0xBA) {
-								if (subexpressionDepth == 0) --bracketDepth;
-								if (bracketDepth == 0) break;
-							} else if (equation[closeBracketIndex] == 0x3C) {
-								++subexpressionDepth;
-							} else if (equation[closeBracketIndex] == 0x3D) {
-								--subexpressionDepth;
-							}
-							++closeBracketIndex;
-						}
+						var closeBracketIndex = FindBracketEnd(openBracketIndex);
 
 						if (closeBracketIndex < end && equation[closeBracketIndex] == 0xBA && closeBracketIndex != openBracketIndex + 1) {
 
@@ -602,145 +587,7 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
-		#region Selection
-
-		private List<TextBounds> GetTextBounds() {
-			using (var graphics = CreateGraphics()) {
-				return Draw(graphics, false);
-			}
-		}
-
-		private int GetTokenIndexFromPosition(Point pt) {
-			var textBounds = GetTextBounds();
-			if (textBounds.Count > 0) {
-				textBounds.Sort((a, b) => {
-					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
-					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
-					return (ao.Left * ao.Left + ao.Top * ao.Top /*+ ao.Right * ao.Right*/ + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top /*+ bo.Right * bo.Right*/ + bo.Bottom * bo.Bottom);
-				});
-				return textBounds[0].Index;
-			} else {
-				return -1;
-			}
-		}
-
-		private bool MoveCursorBefore(int index) {
-			var bounds = GetTextBounds();
-			bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
-			foreach (var bound in bounds) {
-				if (bound.Index < index) {
-					SelectionStart = bound.Index;
-					return true;
-				}
-			}
-			return false;
-		}
-
-		public bool MoveCursorLeft() {
-			return MoveCursorBefore(SelectionStart);
-		}
-
-		public bool MoveCursorHome() {
-			if (SelectionStart > 0) {
-				// Move to the first text bound
-				var bounds = GetTextBounds();
-				if (bounds.Count > 0) {
-					bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
-					if (bounds[0].Index != selectionStart) {
-						SelectionStart = bounds[0].Index;
-						return true;
-					}
-				}
-			}
-			return false;
-		}
-
-		public bool MoveCursorUp() {
-			var previousSubexpression = SelectionStart;
-
-			// Move one level out of the current subexpression
-			var subexpressionDepth = 0;
-			while (previousSubexpression > 0 && subexpressionDepth != -1) {
-				switch (equation[--previousSubexpression]) {
-					case 0x3C:
-						--subexpressionDepth;
-						break;
-					case 0x3D:
-						++subexpressionDepth;
-						break;
-				}
-			}
-			if (subexpressionDepth != -1) return false;
-
-			// Find the previous two-operand operator to move before
-			while (previousSubexpression > 0) {
-				if (IsOperatorTokenWithTwoSubexpressions(equation[--previousSubexpression])) {
-					return MoveCursorBefore(previousSubexpression);
-				}
-			}
-			return false;
-		}
-
-		private bool MoveCursorAfter(int index) {
-			var bounds = GetTextBounds();
-			bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
-			foreach (var bound in bounds) {
-				if (bound.Index > index) {
-					SelectionStart = bound.Index;
-					return true;
-				}
-			}
-			return false;
-		}
-
-		public bool MoveCursorRight() {
-			return MoveCursorAfter(SelectionStart);
-		}
-
-		public bool MoveCursorEnd() {
-			if (SelectionStart < Equation.Length - 1) {
-				// Move to the last text bound
-				var bounds = GetTextBounds();
-				if (bounds.Count > 0) {
-					bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
-					if (bounds[0].Index != selectionStart) {
-						SelectionStart = bounds[0].Index;
-						return true;
-					}
-				}
-			}
-			return false;
-		}
-
-		public bool MoveCursorDown() {
-			var nextSubexpression = SelectionStart - 1;
-
-			// Move one level out of the current subexpression
-			var subexpressionDepth = 0;
-			while (nextSubexpression < equation.Length - 1 && subexpressionDepth != -1) {
-				switch (equation[++nextSubexpression]) {
-					case 0x3C:
-						++subexpressionDepth;
-						break;
-					case 0x3D:
-						--subexpressionDepth;
-						break;
-				}
-			}
-			if (subexpressionDepth != -1) return false;
-
-			// Find the next two-operand operator to move after
-			while (nextSubexpression < equation.Length - 1) {
-				if (IsOperatorTokenWithTwoSubexpressions(equation[++nextSubexpression])) {
-					return MoveCursorAfter(nextSubexpression);
-				}
-			}
-			return false;
-		}
-
-		#endregion
-
-		#region Insertion
+		#region Range Utilities
 
 		int FindSubexpressionEnd(int subexpressionStart) {
 			if (equation[subexpressionStart] != 0x3C) return -1;
@@ -901,6 +748,148 @@ namespace Sharp.EL9300 {
 			}
 			return 0;
 		}
+
+		#endregion
+
+		#region Selection
+
+		private List<TextBounds> GetTextBounds() {
+			using (var graphics = CreateGraphics()) {
+				return Draw(graphics, false);
+			}
+		}
+
+		private int GetTokenIndexFromPosition(Point pt) {
+			var textBounds = GetTextBounds();
+			if (textBounds.Count > 0) {
+				textBounds.Sort((a, b) => {
+					var ao = new RectangleF(a.Bounds.X - pt.X, a.Bounds.Y - pt.Y, a.Bounds.Width, a.Bounds.Height);
+					var bo = new RectangleF(b.Bounds.X - pt.X, b.Bounds.Y - pt.Y, b.Bounds.Width, b.Bounds.Height);
+					return (ao.Left * ao.Left + ao.Top * ao.Top /*+ ao.Right * ao.Right*/ + ao.Bottom * ao.Bottom).CompareTo(bo.Left * bo.Left + bo.Top * bo.Top /*+ bo.Right * bo.Right*/ + bo.Bottom * bo.Bottom);
+				});
+				return textBounds[0].Index;
+			} else {
+				return -1;
+			}
+		}
+
+		private bool MoveCursorBefore(int index) {
+			var bounds = GetTextBounds();
+			bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+			foreach (var bound in bounds) {
+				if (bound.Index < index) {
+					SelectionStart = bound.Index;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorLeft() {
+			return MoveCursorBefore(SelectionStart);
+		}
+
+		public bool MoveCursorHome() {
+			if (SelectionStart > 0) {
+				// Move to the first text bound
+				var bounds = GetTextBounds();
+				if (bounds.Count > 0) {
+					bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+					if (bounds[0].Index != selectionStart) {
+						SelectionStart = bounds[0].Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorUp() {
+			var previousSubexpression = SelectionStart;
+
+			// Move one level out of the current subexpression
+			var subexpressionDepth = 0;
+			while (previousSubexpression > 0 && subexpressionDepth != -1) {
+				switch (equation[--previousSubexpression]) {
+					case 0x3C:
+						--subexpressionDepth;
+						break;
+					case 0x3D:
+						++subexpressionDepth;
+						break;
+				}
+			}
+			if (subexpressionDepth != -1) return false;
+
+			// Find the previous two-operand operator to move before
+			while (previousSubexpression > 0) {
+				if (IsOperatorTokenWithTwoSubexpressions(equation[--previousSubexpression])) {
+					return MoveCursorBefore(previousSubexpression);
+				}
+			}
+			return false;
+		}
+
+		private bool MoveCursorAfter(int index) {
+			var bounds = GetTextBounds();
+			bounds.Sort((a, b) => a.Index.CompareTo(b.Index));
+			foreach (var bound in bounds) {
+				if (bound.Index > index) {
+					SelectionStart = bound.Index;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorRight() {
+			return MoveCursorAfter(SelectionStart);
+		}
+
+		public bool MoveCursorEnd() {
+			if (SelectionStart < Equation.Length - 1) {
+				// Move to the last text bound
+				var bounds = GetTextBounds();
+				if (bounds.Count > 0) {
+					bounds.Sort((a, b) => b.Index.CompareTo(a.Index));
+					if (bounds[0].Index != selectionStart) {
+						SelectionStart = bounds[0].Index;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		public bool MoveCursorDown() {
+			var nextSubexpression = SelectionStart - 1;
+
+			// Move one level out of the current subexpression
+			var subexpressionDepth = 0;
+			while (nextSubexpression < equation.Length - 1 && subexpressionDepth != -1) {
+				switch (equation[++nextSubexpression]) {
+					case 0x3C:
+						++subexpressionDepth;
+						break;
+					case 0x3D:
+						--subexpressionDepth;
+						break;
+				}
+			}
+			if (subexpressionDepth != -1) return false;
+
+			// Find the next two-operand operator to move after
+			while (nextSubexpression < equation.Length - 1) {
+				if (IsOperatorTokenWithTwoSubexpressions(equation[++nextSubexpression])) {
+					return MoveCursorAfter(nextSubexpression);
+				}
+			}
+			return false;
+		}
+
+		#endregion
+
+		#region Insertion
 
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
