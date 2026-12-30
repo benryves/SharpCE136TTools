@@ -67,8 +67,11 @@ namespace Sharp.EL9300 {
 				}
 				if (selectionStart != value) {
 					selectionStart = value;
-					Invalidate();
 					OnSelectionChanged(new EventArgs());
+					scrollToCaretPending = true;
+					Invalidate();
+				} else {
+					ScrollToCaret();
 				}
 			}
 		}
@@ -100,7 +103,10 @@ namespace Sharp.EL9300 {
 			if (selectionChanged) selectionStart = newSelectionStart;
 
 			// Invalidate if required
-			if (equationChanged || selectionChanged) Invalidate();
+			if (equationChanged || selectionChanged) {
+				scrollToCaretPending = true;
+				Invalidate();
+			}
 
 			// Trigger events
 			if (equationChanged) OnEquationChanged(new EventArgs());
@@ -531,18 +537,38 @@ namespace Sharp.EL9300 {
 				var textBounds = new List<TextBounds>(equation.Length);
 				var drawBounds = Draw(e.Graphics, true, textBounds);
 
-				if (Focused && textBounds.Count > 0) {
-					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
-					var cursorBounds = textBounds[0].Bounds;
-					e.Graphics.SmoothingMode = SmoothingMode.None;
-					e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
+				// Update the scroll size
+				var scrollSize = new Size((int)Math.Ceiling(drawBounds.Width), (int)Math.Ceiling(drawBounds.Height));
+				var scrollSizeChanged = AutoScrollMinSize != scrollSize;
+				if (scrollSizeChanged) {
+					AutoScrollMinSize = scrollSize;
+					scrollToCaretPending = true;
 				}
 
-				AutoScrollMinSize = new Size((int)Math.Ceiling(drawBounds.Width), (int)Math.Ceiling(drawBounds.Height));
+				if (textBounds.Count > 0 && (Focused || scrollToCaretPending)) {
+					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
+					var cursorBounds = textBounds[0].Bounds;
+
+					if (Focused) {
+						e.Graphics.SmoothingMode = SmoothingMode.None;
+						e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
+					}
+
+					var caret = cursorBounds;
+					caret.Offset(-cursorBounds.Width / 2, 0f);
+					if (scrollToCaretPending) ScrollToCaret(caret);
+				}
+
+				if (scrollSizeChanged) {
+					Invalidate();
+				}
 
 			} catch {
 				e.Graphics.Clear(Color.Red);
 			}
+
+			scrollToCaretPending = false;
+
 		}
 
 		#endregion
@@ -895,6 +921,53 @@ namespace Sharp.EL9300 {
 			return false;
 		}
 
+		private bool scrollToCaretPending = false;
+
+		private void ScrollToCaret(RectangleF caret) {
+
+			// Find the display bounds and current scroll position
+			var displayBounds = ClientRectangle;
+			var scroll = AutoScrollPosition;
+
+			// Scroll coordinates are returned as negative
+			scroll.X = -scroll.X;
+			scroll.Y = -scroll.Y;
+
+			// Keep track of the original scroll value to track changes
+			var originalScroll = scroll;
+
+			// Check if scrolled off bottom
+			if (caret.Bottom > displayBounds.Bottom) {
+				scroll.Y += (int)Math.Ceiling(caret.Bottom - displayBounds.Bottom);
+				caret.Offset(0, originalScroll.Y - scroll.Y);
+			}
+			// Check if scrolled off top
+			if (caret.Top < displayBounds.Top) {
+				scroll.Y += (int)Math.Ceiling(caret.Top - displayBounds.Top);
+				caret.Offset(0, originalScroll.Y - scroll.Y);
+			}
+			// Check if scrolled off right
+			if (caret.Right > displayBounds.Right) {
+				scroll.X += (int)Math.Ceiling(caret.Right - displayBounds.Right);
+				caret.Offset(originalScroll.X - scroll.X, 0);
+			}
+			// Check if scrolled off left
+			if (caret.Left < displayBounds.Left) {
+				scroll.X += (int)Math.Ceiling(caret.Left - displayBounds.Left);
+				caret.Offset(originalScroll.X - scroll.X, 0);
+			}
+
+			// Clamp the scroll position
+			scroll.X = Math.Min(Math.Max(scroll.X, HorizontalScroll.Minimum), HorizontalScroll.Maximum);
+			scroll.Y = Math.Min(Math.Max(scroll.Y, VerticalScroll.Minimum), VerticalScroll.Maximum);
+
+			// Has the scroll moved?
+			if (scroll != originalScroll) {
+				AutoScrollPosition = scroll;
+				Invalidate();
+			}
+		}
+
 		public void ScrollToCaret() {
 
 			using (var g = CreateGraphics()) {
@@ -906,50 +979,13 @@ namespace Sharp.EL9300 {
 
 					// Find the text bounds
 					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
-					var cursorBounds = textBounds[0].Bounds;
-					cursorBounds.Offset(-cursorBounds.Width / 2, 0f);
-
-					// Find the display bounds and current scroll position
-					var displayBounds = ClientRectangle;
-					var scroll = AutoScrollPosition;
-
-					// Scroll coordinates are returned as negative
-					scroll.X = -scroll.X;
-					scroll.Y = -scroll.Y;
-
-					// Keep track of the original scroll value to track changes
-					var originalScroll = scroll;
-
-					// Check if scrolled off bottom
-					if (cursorBounds.Bottom > displayBounds.Bottom) {
-						scroll.Y += (int)Math.Ceiling(cursorBounds.Bottom - displayBounds.Bottom);
-						cursorBounds.Offset(0, originalScroll.Y - scroll.Y);
-					}
-					// Check if scrolled off top
-					if (cursorBounds.Top < displayBounds.Top) {
-						scroll.Y += (int)Math.Ceiling(cursorBounds.Top - displayBounds.Top);
-						cursorBounds.Offset(0, originalScroll.Y - scroll.Y);
-					}
-					// Check if scrolled off right
-					if (cursorBounds.Right > displayBounds.Right) {
-						scroll.X += (int)Math.Ceiling(cursorBounds.Right - displayBounds.Right);
-						cursorBounds.Offset(originalScroll.X - scroll.X, 0);
-					}
-					// Check if scrolled off left
-					if (cursorBounds.Left < displayBounds.Left) {
-						scroll.X += (int)Math.Ceiling(cursorBounds.Left - displayBounds.Left);
-						cursorBounds.Offset(originalScroll.X - scroll.X, 0);
-					}
-
-					// Clamp the scroll position
-					scroll.X = Math.Min(Math.Max(scroll.X, HorizontalScroll.Minimum), HorizontalScroll.Maximum);
-					scroll.Y = Math.Min(Math.Max(scroll.Y, VerticalScroll.Minimum), VerticalScroll.Maximum);
-
-					// Has the scroll moved?
-					if (scroll != originalScroll) {
-						AutoScrollPosition = scroll;
-					}
 					
+					// Offset the caret
+					var caret = textBounds[0].Bounds;
+					caret.Offset(-caret.Width / 2, 0f);
+
+					// Scroll
+					ScrollToCaret(caret);
 				}
 			}
 		}
@@ -1222,6 +1258,11 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.C | Keys.Control:
 					e.Handled = true;
+					ScrollToCaret();
+					break;
+				case Keys.I | Keys.Control:
+					e.Handled = true;
+					Invalidate();
 					break;
 				default:
 					base.OnKeyDown(e);
