@@ -667,6 +667,24 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		static bool IsSpecialFunctionToken(byte token) {
+			switch (token) {
+				case 0x3C: // subexpression start
+				case 0x3D: // subexpression end
+				case 0x89: // ^
+				case 0x8D: // root
+				case 0x92: // 10^
+				case 0x93: // e^
+				case 0xA1: // sqrt
+				case 0xA3: // |abs|
+				case 0xB1: // fraction
+				case 0xFF: // end of expression
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		#endregion
 
 		#region Range Utilities
@@ -1232,23 +1250,14 @@ namespace Sharp.EL9300 {
 				}
 			}
 
-			switch (equation[toRemove]) {
-				case 0x3C:
-				case 0x3D:
-				case 0x89:
-				case 0x8D:
-				case 0x92:
-				case 0x93:
-				case 0xA1:
-				case 0xA3:
-				case 0xB1:
-				case 0xFF:
-					if (backwards) {
-						MoveCursorLeft();
-					} else {
-						MoveCursorRight();
-					}
-					return false;
+			// Check for special function tokens as these can't be simply deleted
+			if (IsSpecialFunctionToken(equation[toRemove])) {
+				if (backwards) {
+					MoveCursorLeft();
+				} else {
+					MoveCursorRight();
+				}
+				return false;
 			}
 
 			// Just remove a single byte at the toRemove position
