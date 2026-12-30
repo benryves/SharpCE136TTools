@@ -1042,6 +1042,43 @@ namespace Sharp.EL9300 {
 
 		public bool InsertToken(byte token) {
 			byte[] newEquation;
+
+			if (IsOperatorTokenCannotFollowSubexpression(token) && selectionStart > 0 && equation[selectionStart - 1] == 0x3D) {
+				// Check if the the subexpression isn't |abs| as we can follow those subexpressions
+				var subexpressionStart = FindSubexpressionStart(selectionStart - 1);
+				if (subexpressionStart < 1) return false;
+				if (equation[subexpressionStart - 1] != 0xA3) {
+
+					// Try to wrap the subexpression in brackets so we can add the token
+					var argumentEnd = selectionStart;
+					var argumentStart = FindOperandStart(argumentEnd);
+					if (argumentStart < 0) return false;
+
+					newEquation = new byte[equation.Length + 2];
+
+					Array.Copy(equation, 0, newEquation, 0, argumentStart);
+					newEquation[argumentStart + 0] = 0xBB;
+					Array.Copy(equation, argumentStart, newEquation, argumentStart + 1, argumentEnd - argumentStart);
+					newEquation[argumentEnd + 1] = 0xBA;
+					Array.Copy(equation, argumentEnd, newEquation, argumentEnd + 2, equation.Length - argumentEnd);
+
+					// Check the new equation validates at least
+					if (!Validate(newEquation, out _)) return false;
+
+					// Back up, in case the two-step process fails
+					var oldEquation = Equation;
+					var oldSelectionStart = SelectionStart;
+
+					// Try to update the equation with the bracketed version, then insert the original token (which should now be safe to do)
+					if (UpdateEquation(newEquation, argumentEnd + 2) && InsertToken(token)) {
+						return true;
+					} else {
+						// Failed, so roll back to the old equation
+						return UpdateEquation(oldEquation, oldSelectionStart);
+					}
+				}
+			}
+
 			if (IsOperatorTokenWithTwoSubexpressions(token)) {
 
 				// [ op1 ] token [ op2 ]
@@ -1295,6 +1332,12 @@ namespace Sharp.EL9300 {
 					break;
 				case Keys.R | Keys.Control | Keys.Shift:
 					e.Handled = InsertToken(0x8D);
+					break;
+				case Keys.D1 | Keys.Control:
+					e.Handled = InsertToken(0x86);
+					break;
+				case Keys.D2 | Keys.Control:
+					e.Handled = InsertToken(0x87);
 					break;
 				case Keys.Back:
 					e.Handled = DeleteToken(true);
