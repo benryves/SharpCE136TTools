@@ -1180,19 +1180,10 @@ namespace Sharp.EL9300 {
 				if (!backwards) subexpressionStart += 2;
 
 				// Find the matching end of the subexpression
-				var subexpressionCount = 0;
-				var subexpressionEnd = subexpressionStart;
-				while (subexpressionEnd < equation.Length) {
-					if (equation[subexpressionEnd] == 0x3C) {
-						++subexpressionCount;
-					} else if (equation[subexpressionEnd] == 0x3D) {
-						if (--subexpressionCount <= 0) break;
-					}
-					++subexpressionEnd;
-				}
+				var subexpressionEnd = FindSubexpressionEnd(subexpressionStart);
 
 				// Did we find the matching end and is there an operator before the subexpression?
-				if (subexpressionCount == 0 && subexpressionStart >= 1) {
+				if (subexpressionStart >= 1 && subexpressionEnd > subexpressionStart) {
 					if (IsOperatorTokenWithOneSubexpression(equation[subexpressionStart - 1])) {
 
 						// We can remove an operator byte and two bytes surrounding the subexpression
@@ -1204,17 +1195,9 @@ namespace Sharp.EL9300 {
 						return UpdateEquation(newEquation, subexpressionStart - 1);
 					} else if (IsOperatorTokenWithTwoSubexpressions(equation[subexpressionStart - 1]) && subexpressionStart > 2 && equation[subexpressionStart - 2] == 0x3D) {
 						// Work backwards to find the subexpression before the fraction bar/root sign
-						var precedingSubexpressionCount = 0;
-						var precedingSubexpressionStart = subexpressionStart - 2;
-						while (precedingSubexpressionStart >= 0) {
-							if (equation[precedingSubexpressionStart] == 0x3D) {
-								++precedingSubexpressionCount;
-							} else if (equation[precedingSubexpressionStart] == 0x3C) {
-								if (--precedingSubexpressionCount <= 0) break;
-							}
-							--precedingSubexpressionStart;
-						}
-						if (precedingSubexpressionCount == 0) {
+						
+						var precedingSubexpressionStart = FindSubexpressionStart(subexpressionStart - 2);
+						if (precedingSubexpressionStart >= 0) {
 							// Remove the central fraction bar/root sign, as well as the surrounding subexpression marks
 							newEquation = new byte[equation.Length - 5];
 
@@ -1234,19 +1217,9 @@ namespace Sharp.EL9300 {
 
 				// Find the end of the subexpression
 				var subexpressionStart = toRemove + 1;
-				var subexpressionEnd = subexpressionStart;
-				var subexpressionCount = 0;
+				var subexpressionEnd = FindSubexpressionEnd(subexpressionStart);
 
-				while (subexpressionEnd < equation.Length) {
-					if (equation[subexpressionEnd] == 0x3C) {
-						++subexpressionCount;
-					} else if (equation[subexpressionEnd] == 0x3D) {
-						if (--subexpressionCount <= 0) break;
-					}
-					++subexpressionEnd;
-				}
-
-				if (subexpressionCount == 0 && subexpressionEnd < equation.Length) {
+				if (subexpressionEnd < equation.Length && subexpressionEnd > subexpressionStart) {
 
 					// We can remove an operator byte and two bytes surrounding the subexpression
 					newEquation = new byte[equation.Length - 3];
