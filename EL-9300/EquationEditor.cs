@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -54,6 +55,7 @@ namespace Sharp.EL9300 {
 		}
 
 		private byte[] equation = new byte[] { 0xFF };
+		[Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
 		public byte[] Equation {
 			get {
 				var value = new byte[equation.Length];
@@ -79,10 +81,10 @@ namespace Sharp.EL9300 {
 		}
 
 		private int selectionStart = 0;
+		[DefaultValue(0)]
+		[Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
 		public int SelectionStart {
-			get {
-				return selectionStart;
-			}
+			get => selectionStart;
 			set {
 				if (value < 0 || value > Equation.Length) {
 					throw new InvalidOperationException();
@@ -98,6 +100,17 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		private bool hideSelection = true;
+		[DefaultValue(true)]
+		public bool HideSelection {
+			get => hideSelection;
+			set {
+				if (value != hideSelection) {
+					hideSelection = value;
+					Invalidate();
+				}
+			}
+		}
 		private bool UpdateEquation(byte[] newEquation, int newSelectionStart) {
 
 			// Only allow the equation to be updated if it's valid
@@ -584,11 +597,11 @@ namespace Sharp.EL9300 {
 					scrollToCaretPending = true;
 				}
 
-				if (textBounds.Count > 0 && (Focused || scrollToCaretPending)) {
+				if (textBounds.Count > 0 && (Focused || !HideSelection || scrollToCaretPending)) {
 					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
 					var cursorBounds = textBounds[0].Bounds;
 
-					if (Focused) {
+					if (Focused || !HideSelection) {
 						e.Graphics.SmoothingMode = SmoothingMode.None;
 						e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
 					}
