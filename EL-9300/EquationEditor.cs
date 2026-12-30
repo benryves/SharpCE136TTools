@@ -515,16 +515,28 @@ namespace Sharp.EL9300 {
 						// Store text bounds for selection/editing
 						textBounds?.Add(new TextBounds(index - 1, detokenisedBounds));
 
+						var drawOrigin = origin;
+
 						// Special case: align superscripts to top of preceding bounds
 						switch (token) {
 							case 0x86: // ^-1
 							case 0x87: // ^2
+								if (index == startIndex + 1) {
+									// If it's right at the start of an expression, draw a placeholder
+									var placeholderSize = ex;
+									var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
+									if (draw) {
+										graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+										drawOrigin.X += ex.Width;
+									}
+									detokenisedBounds.Width += ex.Width;
+								}
 								detokenisedBounds = RectangleF.Union(detokenisedBounds, new RectangleF(detokenisedBounds.X, lastBounds.Y, detokenisedBounds.Width, lastBounds.Height));
 								break;
 						}
 
 						if (draw) {
-							graphics.DrawString(detokenised, Font, Brushes.Black, origin.X, origin.Y - detokenisedBounds.Height / 2, StringFormat.GenericTypographic);
+							graphics.DrawString(detokenised, Font, Brushes.Black, drawOrigin.X, drawOrigin.Y - detokenisedBounds.Height / 2, StringFormat.GenericTypographic);
 						}
 
 						lastBounds = detokenisedBounds;
