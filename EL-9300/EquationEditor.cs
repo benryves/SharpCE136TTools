@@ -20,6 +20,31 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
+		#region Validation
+
+		static bool Validate(byte[] value, out string message) {
+			message = default;
+			if (value.Length < 1) {
+				message = "Equation is empty.";
+			} else if (value[value.Length - 1] != 0xFF) {
+				message = "Equation does not end in 0xFF terminator.";
+			} else {
+				for (int i = 1; i < value.Length - 2; ++i) {
+					if (value[i] == 0x3D && IsOperatorTokenCannotFollowSubexpression(value[i + 1])) {
+						var subexpressionStart = FindSubexpressionStart(value, i);
+						if (subexpressionStart < 1 || value[subexpressionStart - 1] != 0xA3) {
+							message = "Equation contains a power attached directly to a subexpression.";
+							break;
+						}
+					}
+				}
+
+			}
+			return string.IsNullOrEmpty(message);
+		}
+
+		#endregion
+
 		#region Properties
 
 		public event EventHandler EquationChanged;
@@ -36,17 +61,14 @@ namespace Sharp.EL9300 {
 				return value;
 			}
 			set {
-				if (value.Length < 1) {
-					throw new ArgumentException();
-				} else if (value[value.Length - 1] != 0xFF) {
-					throw new ArgumentException("Equation does not end in 0xFF terminator.");
-				} else {
-					equation = new byte[value.Length];
-					Array.Copy(value, equation, value.Length);
-					selectionStart = -1;
-					SelectionStart = 0;
-					OnEquationChanged(new EventArgs());
+				if (!Validate(value, out string message)) {
+					throw new ArgumentException(message);
 				}
+				equation = new byte[value.Length];
+				Array.Copy(value, equation, value.Length);
+				selectionStart = -1;
+				SelectionStart = 0;
+				OnEquationChanged(new EventArgs());
 			}
 		}
 
@@ -77,6 +99,11 @@ namespace Sharp.EL9300 {
 		}
 
 		private bool UpdateEquation(byte[] newEquation, int newSelectionStart) {
+
+			// Only allow the equation to be updated if it's valid
+			if (!Validate(newEquation, out _)) {
+				return false;
+			}
 
 			// Check if the equation changed
 			var equationChanged = true;
@@ -617,11 +644,22 @@ namespace Sharp.EL9300 {
 			}
 		}
 
+		static bool IsOperatorTokenCannotFollowSubexpression(byte token) {
+			switch (token) {
+				case 0x86: // ^-1
+				case 0x87: // ^2
+				case 0x89: // ^
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		#endregion
 
 		#region Range Utilities
 
-		int FindSubexpressionEnd(int subexpressionStart) {
+		static int FindSubexpressionEnd(byte[] equation, int subexpressionStart) {
 			if (equation[subexpressionStart] != 0x3C) return -1;
 			var subexpressionEnd = subexpressionStart;
 			var subexpressionDepth = 0;
@@ -641,7 +679,11 @@ namespace Sharp.EL9300 {
 			}
 		}
 
-		int FindSubexpressionStart(int subexpressionEnd) {
+		int FindSubexpressionEnd(int subexpressionStart) {
+			return FindSubexpressionEnd(equation, subexpressionStart);
+		}
+
+		static int FindSubexpressionStart(byte[] equation, int subexpressionEnd) {
 			if (equation[subexpressionEnd] != 0x3D) return -1;
 			var subexpressionStart = subexpressionEnd;
 			var subexpressionDepth = 0;
@@ -659,6 +701,10 @@ namespace Sharp.EL9300 {
 			} else {
 				return -1;
 			}
+		}
+
+		int FindSubexpressionStart(int subexpressionEnd) {
+			return FindSubexpressionStart(equation, subexpressionEnd);
 		}
 
 		int FindBracketEnd(int bracketStart) {
