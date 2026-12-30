@@ -1260,6 +1260,40 @@ namespace Sharp.EL9300 {
 				return false;
 			}
 
+			// Does the token being removed separate a subexpression and a power that can't immediately follow a subexpression?
+			if (toRemove > 0 && toRemove < equation.Length - 1 && equation[toRemove - 1] == 0x3D && IsOperatorTokenCannotFollowSubexpression(equation[toRemove + 1])) {
+				// Check if the the subexpression isn't |abs| as we can follow those subexpressions
+				var subexpressionEnd = toRemove - 1;
+				var subexpressionStart = FindSubexpressionStart(subexpressionEnd);
+				if (subexpressionStart < 1) return false;
+				if (equation[subexpressionStart - 1] != 0xA3) {
+
+					// Check the user isn't trying to just delete a )
+					if (equation[toRemove] == 0xBA) {
+						// On the calculator, this displays an "ERROR 11: [Cannot delete]" dialog box.
+						// If we don't bail out here it'll wrap the expression in another set of brackets,
+						// then delete one from the right, which looks silly.
+						return false;
+					}
+
+					// Try to wrap the subexpression in brackets so we can add the token
+					var argumentEnd = toRemove;
+					var argumentStart = FindOperandStart(argumentEnd);
+					if (argumentStart < 0) return false;
+
+					// Only +1 as it's +2 for the () and -1 for the token being deleted
+					newEquation = new byte[equation.Length + 1];
+
+					Array.Copy(equation, 0, newEquation, 0, argumentStart);
+					newEquation[argumentStart] = 0xBB;
+					Array.Copy(equation, argumentStart, newEquation, argumentStart + 1, argumentEnd - argumentStart);
+					newEquation[argumentEnd + 1] = 0xBA;
+					Array.Copy(equation, argumentEnd + 1, newEquation, argumentEnd + 2, equation.Length - argumentEnd - 1);
+
+					return UpdateEquation(newEquation, argumentEnd + 2);
+				}
+			}
+
 			// Just remove a single byte at the toRemove position
 			newEquation = new byte[equation.Length - 1];
 			Array.Copy(equation, 0, newEquation, 0, toRemove);
