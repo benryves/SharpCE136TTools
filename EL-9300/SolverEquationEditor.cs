@@ -6,6 +6,8 @@ namespace Sharp.EL9300 {
 	public partial class SolverEquationEditor : Form, IEditorForm {
 		public SolverEquationEditor() {
 			InitializeComponent();
+			Dirty = false;
+			UpdateText();
 		}
 
 		#region Equation Properties
@@ -43,7 +45,8 @@ namespace Sharp.EL9300 {
 		public string FileDialogFileName => EquationName;
 
 		public LinkTransfer Save() {
-			throw new NotImplementedException();
+			var solverEquation = new SolverEquationVariable(EquationName, SolverEquationMode.EquationEditor, Equation);
+			return solverEquation.ToLinkTransfer();
 		}
 
 		public void Open(LinkTransfer transfer) {
