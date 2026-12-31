@@ -169,7 +169,29 @@ namespace Sharp.EL9300 {
 
 		#region Painting
 
+		Pen caretPen;
+		Pen shapePen;
+		Pen placeholderPen;
+		Brush textBrush;
+
+		private void PrepareTools() {
+			if (caretPen == null) {
+				caretPen = new Pen(ForeColor);
+			}
+			if (shapePen == null) {
+				shapePen = new Pen(ForeColor);
+			}
+			if (placeholderPen == null) {
+				placeholderPen = new Pen(ForeColor);
+			}
+			if (textBrush == null) {
+				textBrush = new SolidBrush(ForeColor);
+			}
+		}
+
 		private RectangleF Draw(Graphics graphics, PointF origin, ref int index, int end = -1, bool draw = true, List<TextBounds> textBounds = null) {
+
+			if (draw) PrepareTools();
 
 			var bounds = new RectangleF(origin, SizeF.Empty);
 			var lastBounds = bounds;
@@ -213,7 +235,7 @@ namespace Sharp.EL9300 {
 
 									// Draw the fraction line
 									if (draw) {
-										graphics.DrawLine(Pens.Black, origin.X + ex.Width / 4, origin.Y, origin.X + fractionSize.Width - ex.Width / 2, origin.Y);
+										graphics.DrawLine(shapePen, origin.X + ex.Width / 4, origin.Y, origin.X + fractionSize.Width - ex.Width / 2, origin.Y);
 									}
 
 									// Modify the total bounds and advance the origin
@@ -236,7 +258,7 @@ namespace Sharp.EL9300 {
 
 									// Draw the lines around the root's contents before adjusting them
 									if (draw) {
-										graphics.DrawLines(Pens.Black, new[] {
+										graphics.DrawLines(shapePen, new[] {
 											new PointF(afterEquation.Left - ex.Width / 2, afterEquation.Bottom - ex.Width / 4),
 											new PointF(afterEquation.Left - ex.Width / 4, afterEquation.Bottom),
 											new PointF(afterEquation.Left - ex.Width / 4, afterEquation.Y),
@@ -294,7 +316,7 @@ namespace Sharp.EL9300 {
 							var placeholderSize = ex;
 							var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
 							if (draw) {
-								graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+								graphics.DrawRectangle(placeholderPen, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
 							}
 
 							// Store text bounds for selection/editing
@@ -340,15 +362,15 @@ namespace Sharp.EL9300 {
 							if (draw) {
 								if (insideBrackets.Height > ex.Height * 1.25f) {
 									var drawnBracketsBounds = new RectangleF(insideBrackets.X + ex.Width / 2, insideBrackets.Y + ex.Height / 4, insideBrackets.Width - ex.Width, insideBrackets.Height - ex.Height / 2);
-									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.X, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), 90, 180);
-									graphics.DrawArc(Pens.Black, new RectangleF(drawnBracketsBounds.Right - ex.Width, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), -90, 180);
+									graphics.DrawArc(shapePen, new RectangleF(drawnBracketsBounds.X, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), 90, 180);
+									graphics.DrawArc(shapePen, new RectangleF(drawnBracketsBounds.Right - ex.Width, drawnBracketsBounds.Y, ex.Width, drawnBracketsBounds.Height), -90, 180);
 								} else {
 									// Draw two brackets as text
 									var brackets = "()";
 									for (var bracketSide = 0; bracketSide < 2; ++bracketSide) {
 										var bracketCharacter = brackets[bracketSide].ToString();
 										var bracketSize = graphics.MeasureString(bracketCharacter, Font, 0, StringFormat.GenericTypographic);
-										graphics.DrawString(bracketCharacter, Font, Brushes.Black, origin.X + (insideBrackets.Width - ex.Width) * bracketSide, origin.Y - bracketSize.Height / 2, StringFormat.GenericTypographic);
+										graphics.DrawString(bracketCharacter, Font, textBrush, origin.X + (insideBrackets.Width - ex.Width) * bracketSide, origin.Y - bracketSize.Height / 2, StringFormat.GenericTypographic);
 									}
 
 								}
@@ -386,7 +408,7 @@ namespace Sharp.EL9300 {
 								var powerBaseSize = graphics.MeasureString(powerBase, Font, 0, StringFormat.GenericTypographic);
 								powerBaseBounds = new RectangleF(origin.X, origin.Y - powerBaseSize.Height / 2, powerBaseSize.Width, powerBaseSize.Height);
 								if (draw) {
-									graphics.DrawString(powerBase, Font, Brushes.Black, origin.X, origin.Y - powerBaseSize.Height / 2, StringFormat.GenericTypographic);
+									graphics.DrawString(powerBase, Font, textBrush, origin.X, origin.Y - powerBaseSize.Height / 2, StringFormat.GenericTypographic);
 								}
 								// Store text bounds for selection/editing
 								textBounds?.Add(new TextBounds(index - 1, powerBaseBounds));
@@ -407,7 +429,7 @@ namespace Sharp.EL9300 {
 									var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
 
 									if (draw) {
-										graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+										graphics.DrawRectangle(placeholderPen, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
 									}
 
 									powerBaseBounds = placeholderBounds;
@@ -463,7 +485,7 @@ namespace Sharp.EL9300 {
 
 							// Draw lines around expression
 							if (draw) {
-								graphics.DrawLines(Pens.Black, new[] {
+								graphics.DrawLines(shapePen, new[] {
 									new PointF(rootBounds.Left, rootBounds.Bottom - ex.Width / 4),
 									new PointF(rootBounds.Left + ex.Width / 4, rootBounds.Bottom),
 									new PointF(rootBounds.Left + ex.Width / 4, rootBounds.Y),
@@ -506,8 +528,8 @@ namespace Sharp.EL9300 {
 
 							// Draw |lines| around expression
 							if (draw) {
-								graphics.DrawLine(Pens.Black, absBounds.Left + ex.Width / 4, absBounds.Top + ex.Height / 6, absBounds.Left + ex.Width / 4, absBounds.Bottom - ex.Height / 6);
-								graphics.DrawLine(Pens.Black, absBounds.Right - ex.Width / 4, absBounds.Top + ex.Height / 6, absBounds.Right - ex.Width / 4, absBounds.Bottom - ex.Height / 6);
+								graphics.DrawLine(shapePen, absBounds.Left + ex.Width / 4, absBounds.Top + ex.Height / 6, absBounds.Left + ex.Width / 4, absBounds.Bottom - ex.Height / 6);
+								graphics.DrawLine(shapePen, absBounds.Right - ex.Width / 4, absBounds.Top + ex.Height / 6, absBounds.Right - ex.Width / 4, absBounds.Bottom - ex.Height / 6);
 							}
 
 							// Advance bounds
@@ -539,7 +561,7 @@ namespace Sharp.EL9300 {
 									var placeholderSize = ex;
 									var placeholderBounds = new RectangleF(origin.X, origin.Y - placeholderSize.Height / 2, placeholderSize.Width, placeholderSize.Height);
 									if (draw) {
-										graphics.DrawRectangle(Pens.Black, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
+										graphics.DrawRectangle(placeholderPen, placeholderBounds.X + ex.Width / 4, placeholderBounds.Y + ex.Height / 4, placeholderBounds.Width / 2, placeholderBounds.Height / 2);
 										drawOrigin.X += ex.Width;
 									}
 									detokenisedBounds.Width += ex.Width;
@@ -549,7 +571,7 @@ namespace Sharp.EL9300 {
 						}
 
 						if (draw) {
-							graphics.DrawString(detokenised, Font, Brushes.Black, drawOrigin.X, drawOrigin.Y - detokenisedBounds.Height / 2, StringFormat.GenericTypographic);
+							graphics.DrawString(detokenised, Font, textBrush, drawOrigin.X, drawOrigin.Y - detokenisedBounds.Height / 2, StringFormat.GenericTypographic);
 						}
 
 						lastBounds = detokenisedBounds;
@@ -583,40 +605,37 @@ namespace Sharp.EL9300 {
 		}
 
 		protected override void OnPaint(PaintEventArgs e) {
-			try {
-				e.Graphics.Clear(Color.White);
 
-				var textBounds = new List<TextBounds>(equation.Length);
-				var drawBounds = Draw(e.Graphics, true, textBounds);
+			PrepareTools();
+			e.Graphics.Clear(BackColor);
 
-				// Update the scroll size
-				var scrollSize = new Size((int)Math.Ceiling(drawBounds.Width), (int)Math.Ceiling(drawBounds.Height));
-				var scrollSizeChanged = AutoScrollMinSize != scrollSize;
-				if (scrollSizeChanged) {
-					AutoScrollMinSize = scrollSize;
-					scrollToCaretPending = true;
+			var textBounds = new List<TextBounds>(equation.Length);
+			var drawBounds = Draw(e.Graphics, true, textBounds);
+
+			// Update the scroll size
+			var scrollSize = new Size((int)Math.Ceiling(drawBounds.Width), (int)Math.Ceiling(drawBounds.Height));
+			var scrollSizeChanged = AutoScrollMinSize != scrollSize;
+			if (scrollSizeChanged) {
+				AutoScrollMinSize = scrollSize;
+				scrollToCaretPending = true;
+			}
+
+			if (textBounds.Count > 0 && (Focused || !HideSelection || scrollToCaretPending)) {
+				textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
+				var caretBounds = textBounds[0].Bounds;
+
+				if (Focused || !HideSelection) {
+					e.Graphics.SmoothingMode = SmoothingMode.None;
+					e.Graphics.DrawLine(caretPen, caretBounds.Left, caretBounds.Top, caretBounds.Left, caretBounds.Bottom);
 				}
 
-				if (textBounds.Count > 0 && (Focused || !HideSelection || scrollToCaretPending)) {
-					textBounds.Sort((a, b) => Math.Abs(a.Index - selectionStart).CompareTo(Math.Abs(b.Index - selectionStart)));
-					var cursorBounds = textBounds[0].Bounds;
+				var caret = caretBounds;
+				caret.Offset(-caretBounds.Width / 2, 0f);
+				if (scrollToCaretPending) ScrollToCaret(caret);
+			}
 
-					if (Focused || !HideSelection) {
-						e.Graphics.SmoothingMode = SmoothingMode.None;
-						e.Graphics.DrawLine(Pens.Black, cursorBounds.Left, cursorBounds.Top, cursorBounds.Left, cursorBounds.Bottom);
-					}
-
-					var caret = cursorBounds;
-					caret.Offset(-cursorBounds.Width / 2, 0f);
-					if (scrollToCaretPending) ScrollToCaret(caret);
-				}
-
-				if (scrollSizeChanged) {
-					Invalidate();
-				}
-
-			} catch {
-				e.Graphics.Clear(Color.Red);
+			if (scrollSizeChanged) {
+				Invalidate();
 			}
 
 			scrollToCaretPending = false;
