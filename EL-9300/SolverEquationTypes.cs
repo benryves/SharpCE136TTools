@@ -155,30 +155,47 @@ namespace Sharp.EL9300 {
 			return new LinkTransfer(head, body);
 		}
 
-		static List<byte[]> GetVariableNamesFromEquation(byte[] equation, bool keepFullLength = false) {
+		static bool ListContains(IEnumerable<byte[]> list, byte[] item) {
+			foreach (var existing in list) {
+				if (existing.Length != item.Length) continue;
+				var identical = true;
+				for (int i = 0; i < item.Length; ++i) {
+					if (existing[i] != item[i]) {
+						identical = false;
+						break;
+					}
+				}
+				if (identical) return true;
+			}
+			return false;
+		}
+
+		static void FlushVariableName(List<byte[]> variableNames, List<byte> variableName) {
+			if (variableName.Count > 0) {
+				var variableNameArray = variableName.ToArray();
+				if (!ListContains(variableNames, variableNameArray)) {
+					variableNames.Add(variableNameArray);
+				}
+				variableName.Clear();
+			}
+		}
+
+		static List<byte[]> GetVariableNamesFromEquation(byte[] equation) {
 			var variableNames = new List<byte[]>(4);
 			var longName = new List<byte>(12);
 			foreach (var token in equation) {
 				if ((token >= 0x10 && token <= 0x19) || (token >= 0x61 && token <= 0x7A)) { // Lowercase numbers and letters
-					if (keepFullLength || longName.Count < 12) longName.Add(token);
+					if (longName.Count < 12) longName.Add(token);
 				} else if ((token >= 0x41 && token <= 0x5A) || token == 0x5C) { // Uppercase letters and theta
-					if (longName.Count > 0) {
-						variableNames.Add(longName.ToArray());
-						longName.Clear();
-					}
-					variableNames.Add(new[] { token });
+					FlushVariableName(variableNames, longName);
+					longName.Add(token);
+					FlushVariableName(variableNames, longName);
 				} else { // Any other character
-					if (longName.Count > 0) {
-						variableNames.Add(longName.ToArray());
-						longName.Clear();
-					}
+					FlushVariableName(variableNames, longName);
 				}
 			}
 			// Flush any remaining variable name
-			if (longName.Count > 0) {
-				variableNames.Add(longName.ToArray());
-				longName.Clear();
-			}
+			FlushVariableName(variableNames, longName);
 			return variableNames;
 		}
 
