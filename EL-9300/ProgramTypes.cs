@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 
@@ -78,7 +79,7 @@ namespace Sharp.EL9300 {
 
 			var programName = reader.ReadBytes(16);
 			var programMode = (ProgramMode)reader.ReadByte();
-			reader.ReadUInt16(); // Program size
+			var programSize = reader.ReadUInt16(); // Total size of program including all preceding headers, up to first variable value
 
 			if (reader.ReadByte() != 0x00) throw new InvalidDataException();
 			if (reader.ReadUInt16() != variableSize) throw new InvalidDataException();
@@ -100,6 +101,29 @@ namespace Sharp.EL9300 {
 				lines.Add(line);
 
 				previousLineLength = lineLength;
+			}
+
+			// Ensure we've read the correct amount of data
+			if (checked((ushort)stream.Position) != programSize) throw new InvalidDataException();
+
+			// Read the variables
+			byte variableLength;
+			while ((variableLength = reader.ReadByte()) > 0) {
+
+				reader.ReadByte(); // Not sure what this is for
+				var variableNameLength = reader.ReadByte();
+
+				// Check the variable length matches
+				if (variableLength != (3 + variableNameLength + ComplexNumber.SizeInBytes)) throw new InvalidDataException();
+
+				if (variableNameLength > 0) {
+					// First is the variable's value
+					var variableValue = ComplexNumber.FromBytes(reader.ReadBytes(ComplexNumber.SizeInBytes));
+					// Then is the variable's name
+					var variableName = reader.ReadBytes(variableNameLength);
+					// Just print to the debug console for now
+					Debug.WriteLine(string.Format("{0} = {1}", Symbols.FromPlainText(Tokeniser.GetString(variableName)), variableValue));
+				}
 			}
 
 			// Populate the variable
