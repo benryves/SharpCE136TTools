@@ -92,8 +92,7 @@ namespace Sharp.EL9300 {
 
 				if (variableNameLength > 0) {
 					// First is the variable's value
-					var variableValue = RealNumber.FromBytes(reader.ReadBytes(RealNumber.SizeInBytes));
-					RealNumber.FromBytes(reader.ReadBytes(RealNumber.SizeInBytes)); // Imaginary component?
+					var variableValue = ComplexNumber.FromBytes(reader.ReadBytes(ComplexNumber.SizeInBytes));
 					// Then is the variable's name
 					var variableName = reader.ReadBytes(variableNameLength);
 					// Just print to the debug console for now
@@ -202,12 +201,11 @@ namespace Sharp.EL9300 {
 		byte[] GetVariableDataBlock() {
 			var variableDataBlock = new List<byte>(32);
 			foreach (var variableName in GetVariableNamesFromEquation(Equation)) {
-				var variableLength = checked((ushort)(2 + 1 + RealNumber.SizeInBytes * 2 + variableName.Length));
+				var variableLength = checked((ushort)(2 + 1 + ComplexNumber.SizeInBytes + variableName.Length));
 				variableDataBlock.Add((byte)(variableLength >> 0));
 				variableDataBlock.Add((byte)(variableLength >> 8));
 				variableDataBlock.Add(checked((byte)variableName.Length));
-				variableDataBlock.AddRange(RealNumber.Zero.GetBytes());
-				variableDataBlock.AddRange(RealNumber.Zero.GetBytes());
+				variableDataBlock.AddRange(ComplexNumber.Zero.GetBytes());
 				variableDataBlock.AddRange(variableName);
 			}
 			variableDataBlock.Add(0x00);

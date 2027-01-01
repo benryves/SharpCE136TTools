@@ -47,6 +47,7 @@
     <Compile Include="..\CE-136T.cs">
       <Link>CE-136T.cs</Link>
     </Compile>
+    <Compile Include="ComplexNumber.cs" />
     <Compile Include="EquationEditor.cs">
       <SubType>UserControl</SubType>
     </Compile>
