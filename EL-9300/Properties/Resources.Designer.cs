@@ -101,6 +101,31 @@ namespace Sharp.EL9300.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+        ///&lt;menus&gt;
+        ///	&lt;menu name=&quot;MATH&quot;&gt;
+        ///		&lt;menu name=&quot;MATH&quot;&gt;
+        ///			&lt;item token=&quot;A3&quot;&gt;abs&lt;/item&gt;
+        ///			&lt;item token=&quot;A4&quot;&gt;int&lt;/item&gt;
+        ///			&lt;item token=&quot;A5&quot;&gt;ipart&lt;/item&gt;
+        ///			&lt;item token=&quot;A6&quot;&gt;fpart&lt;/item&gt;
+        ///			&lt;item token=&quot;88&quot;&gt;n!&lt;/item&gt;
+        ///			&lt;item token=&quot;8A&quot;&gt;n@Com@r&lt;/item&gt;
+        ///			&lt;item token=&quot;8B&quot;&gt;n@Per@r&lt;/item&gt;
+        ///			&lt;item token=&quot;5D&quot;&gt;random&lt;/item&gt;
+        ///		&lt;/menu&gt;
+        ///		&lt;menu name=&quot;TRIG&quot;&gt;
+        ///			&lt;item token=&quot;94&quot; mode=&quot;1D&quot;&gt;sin&lt;/item&gt;
+        ///			&lt;item token=&quot;95&quot; mode=&quot;1D&quot;&gt;cos&lt;/item&gt;
+        ///			&lt;item token=&quot;96&quot; mode=&quot;1D&quot;&gt;ta [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Menus {
+            get {
+                return ResourceManager.GetString("Menus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
         ///&lt;symbols&gt;
         ///	&lt;symbol text=&quot;0&quot;&gt;₀&lt;/symbol&gt;

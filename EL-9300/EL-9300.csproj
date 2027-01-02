@@ -54,6 +54,7 @@
     <Compile Include="EquationEditor.Designer.cs">
       <DependentUpon>EquationEditor.cs</DependentUpon>
     </Compile>
+    <Compile Include="ITokenInsertable.cs" />
     <Compile Include="SolverEquationTypes.cs" />
     <Compile Include="IEditorForm.cs" />
     <Compile Include="LinkTransfer.cs" />
@@ -159,6 +160,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Symbols.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Menus.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

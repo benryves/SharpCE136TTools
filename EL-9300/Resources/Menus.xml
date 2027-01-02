@@ -1,0 +1,212 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<menus>
+	<menu name="MATH">
+		<menu name="MATH">
+			<item token="A3">abs</item>
+			<item token="A4">int</item>
+			<item token="A5">ipart</item>
+			<item token="A6">fpart</item>
+			<item token="88">n!</item>
+			<item token="8A">n@Com@r</item>
+			<item token="8B">n@Per@r</item>
+			<item token="5D">random</item>
+		</menu>
+		<menu name="TRIG">
+			<item token="94" mode="1D">sin</item>
+			<item token="95" mode="1D">cos</item>
+			<item token="96" mode="1D">tan</item>
+			<item token="97" mode="1D">sin@^-1@</item>
+			<item token="98" mode="1D">cos@^-1@</item>
+			<item token="99" mode="1D">tan@^-1@</item>
+		</menu>
+		<menu name="HYP">
+			<item token="9A">sinh</item>
+			<item token="9B">cosh</item>
+			<item token="9C">tanh</item>
+			<item token="9D">sinh@^-1@</item>
+			<item token="9E">cosh@^-1@</item>
+			<item token="9F">tanh@^-1@</item>
+		</menu>
+		<menu name="EXP">
+			<item token="87">x@^2@</item>
+			<item token="86">x@^-1@</item>
+			<item token="90">log</item>
+			<item token="91">ln</item>
+			<item token="92">@10@^</item>
+			<item token="93">e^</item>
+		</menu>
+		<menu name="CALC">
+			<item token="7D">d/dx(</item>
+			<item token="7B">@integral@</item>
+			<item token="7C">dx</item>
+		</menu>
+		<menu name="CONV">
+			<item token="84">@-&gt;@deg</item>
+			<item token="85">@-&gt;@dms</item>
+			<item token="CF">@-&gt;@r@theta@</item>
+			<item token="CE">@-&gt;@xy</item>
+			<item token="CA">@-&gt;@hex</item>
+			<item token="CB">@-&gt;@dec</item>
+			<item token="CC">@-&gt;@oct</item>
+			<item token="CD">@-&gt;@bin</item>
+		</menu>
+		<menu name="XSTAT">
+			<item token="2B">@x_mean@</item>
+			<item token="1F">sx</item>
+			<item token="1C">@sigma@x</item>
+			<item token="22">@SIGMA@x</item>
+			<item token="23">@SIGMA@x@^2@</item>
+			<item token="21">@n@</item>
+			<item token="27">xmin</item>
+			<item token="28">xmax</item>
+		</menu>
+		<menu name="YSTAT">
+			<item token="2C">@y_mean@</item>
+			<item token="1E">sy</item>
+			<item token="1D">@sigma@y</item>
+			<item token="25">@SIGMA@y</item>
+			<item token="26">@SIGMA@y@^2@</item>
+			<item token="24">@SIGMA@xy</item>
+			<item token="29">ymin</item>
+			<item token="2A">ymax</item>
+		</menu>
+		<menu name="REG">
+			<item token="2D">@a@</item>
+			<item token="2E">@b@</item>
+			<item token="2F">@r@</item>
+			<item token="C8">x'</item>
+			<item token="C9">y'</item>
+		</menu>
+		<menu name="LOGIC">
+			<item token="B6">and</item>
+			<item token="B7">or</item>
+			<item token="AD">not</item>
+			<item token="AE">neg</item>
+			<item token="B8">xor</item>
+			<item token="B9">xnor</item>
+		</menu>
+		<menu name="MTRX">
+			<item token="7E">mat</item>
+			<item token="7F">dim</item>
+			<item token="BF">[</item>
+			<item token="BD">]</item>
+			<item token="AC">trns</item>
+			<item token="AB">det</item>
+		</menu>
+		<menu name="ROWOP">
+			<item token="80">row swap</item>
+			<item token="81">row plus</item>
+			<item token="82">row mult</item>
+			<item token="83">row m.p.</item>
+		</menu>
+		<menu name="CMPLX">
+			<item token="01">@i@</item>
+			<item token="02">@complex_angle@</item>
+			<item token="A7">real</item>
+			<item token="A8">image</item>
+			<item token="A9">arg</item>
+			<item token="AA">conj</item>
+		</menu>
+	</menu>
+	<menu name="COMMAND">
+		<menu name="PROG">
+			<item token="F5">Print</item>
+			<item token="F8">"</item>
+			<item token="F4">Input</item>
+			<item token="F6">Wait</item>
+			<item token="F7">Rem</item>
+			<item token="FE">End</item>
+		</menu>
+		<menu name="BRNCH">
+			<item token="F3">Label</item>
+			<item token="F0">Goto</item>
+			<item token="F9">If</item>
+			<item token="F1">Gosub</item>
+			<item token="F2">Return</item>
+		</menu>
+		<menu name="INEQ">
+			<item token="C5">=</item>
+			<item token="C2">&lt;</item>
+			<item token="C3">&lt;=</item>
+			<item token="C1">&gt;=</item>
+			<item token="C0">&gt;</item>
+			<item token="C4">@not_=@</item>
+		</menu>
+		<menu name="GRAPH">
+			<item token="D4">Graph</item>
+			<item token="D5">Auto</item>
+			<item token="D7">DotGraph</item>
+			<item token="D1">Range</item>
+			<item token="D0">Zoom</item>
+			<item token="D3">Plot</item>
+			<item token="D2">Line</item>
+			<item token="D6">Fill</item>
+		</menu>
+		<menu name="SCRN">
+			<item token="EA">ClrT</item>
+			<item token="EB">ClrG</item>
+			<item token="EC">DispT</item>
+			<item token="ED">DispG</item>
+		</menu>
+		<menu name="STAT">
+			<item token="E6">Stat X</item>
+			<item token="E7">Stat XW</item>
+			<item token="E8">Stat XY</item>
+			<item token="E9">Stat XYW</item>
+			<item token="FC">Data</item>
+			<item token="40">St</item>
+			<item token="BF">[</item>
+			<item token="BD">]</item>
+		</menu>
+		<menu name="ST.G">
+			<item token="DA">G(HIST)</item>
+			<item token="DB">G(B.L.)</item>
+			<item token="DC">G(C.F.)</item>
+			<item token="DD">G(N.D.)</item>
+			<item token="DE">G(S.D.)</item>
+			<item token="DF">G(B.C.)</item>
+		</menu>
+		<menu name="REG.G">
+			<item token="E0">G(line)</item>
+			<item token="E1">G(exp)</item>
+			<item token="E2">G(ln)</item>
+			<item token="E3">G(log)</item>
+			<item token="E4">G(pow)</item>
+			<item token="E5">G(inv)</item>
+		</menu>
+	</menu>
+	<menu name="KEYPAD">
+		<menu name="NUM">
+			<item token="04">@EE@</item>
+			<item token="5E">@pi@</item>
+			<item token="B1">@frac@</item>
+			<item token="01">@i@</item>
+			<item token="02">@complex_angle@</item>
+			<item token="89">a@^b@</item>
+			<item token="A1">@root@</item>
+			<item token="8D">@x@@root@</item>
+			<item token="5C">@theta@</item>
+			<item token="A0">(-)</item>
+		</menu>
+		<menu name="HEX">
+			<item token="3A">@A@</item>
+			<item token="3B">@B@</item>
+			<item token="3C">@C@</item>
+			<item token="3D">@D@</item>
+			<item token="3E">@E@</item>
+			<item token="3F">@F@</item>
+		</menu>
+		<menu name="LOWER">
+			<item token="10">@0@</item>
+			<item token="11">@1@</item>
+			<item token="12">@2@</item>
+			<item token="13">@3@</item>
+			<item token="14">@4@</item>
+			<item token="15">@5@</item>
+			<item token="16">@6@</item>
+			<item token="17">@7@</item>
+			<item token="18">@8@</item>
+			<item token="19">@9@</item>
+		</menu>
+	</menu>
+</menus>

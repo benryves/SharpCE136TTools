@@ -3,7 +3,7 @@ using System.IO;
 using System.Windows.Forms;
 
 namespace Sharp.EL9300 {
-	public partial class SolverEquationEditor : Form, IEditorForm {
+	public partial class SolverEquationEditor : Form, IEditorForm, ITokenInsertable {
 		public SolverEquationEditor() {
 			InitializeComponent();
 			Dirty = false;
@@ -53,6 +53,23 @@ namespace Sharp.EL9300 {
 			var solverEquationFile = new SolverEquationVariable(transfer);
 			EquationName = solverEquationFile.Name;
 			Equation = solverEquationFile.Equation;
+		}
+
+		#endregion
+
+		#region ITokenInsertable
+
+		public bool InsertToken(byte token) {
+			if (CanInsertToken(token) && equationEditor.InsertToken(token)) {
+				equationEditor.Focus();
+				return true;
+			} else {
+				return false;
+			}
+		}
+
+		public bool CanInsertToken(byte token) {
+			return true;
 		}
 
 		#endregion

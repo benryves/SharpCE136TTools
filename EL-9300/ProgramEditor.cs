@@ -5,7 +5,7 @@ using System.Text;
 using System.Windows.Forms;
 
 namespace Sharp.EL9300 {
-	public partial class ProgramEditor : Form, IEditorForm {
+	public partial class ProgramEditor : Form, IEditorForm, ITokenInsertable {
 
 		public ProgramEditor() {
 			InitializeComponent();
@@ -70,6 +70,24 @@ namespace Sharp.EL9300 {
 			ProgramLines = Array.ConvertAll(programFile.Lines, l => Symbols.FromPlainText(Tokeniser.GetString(l)));
 			ProgramMode = programFile.Mode;
 			ProgramName = programFile.Name;
+		}
+
+		#endregion
+
+		#region ITokenInsertable
+
+		public bool InsertToken(byte token) {
+			if (CanInsertToken(token)) {
+				programCodeTextBox.Paste(Symbols.FromPlainText(Tokeniser.GetString(new[] { token })));
+				programCodeTextBox.Focus();
+				return true;
+			} else {
+				return false;
+			}
+		}
+
+		public bool CanInsertToken(byte token) {
+			return Tokeniser.CanUseTokenInMode(ProgramMode, token);
 		}
 
 		#endregion

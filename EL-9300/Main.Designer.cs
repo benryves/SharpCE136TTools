@@ -31,6 +31,7 @@
 			this.newProgramToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.newMatrixToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.newStatisticsDataToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.newSolverEquationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.saveAsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -53,10 +54,10 @@
 			this.verticalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripSeparator();
 			this.closeAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.functionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.backgroundWorker = new System.ComponentModel.BackgroundWorker();
 			this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
 			this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
-			this.newSolverEquationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.statusStrip.SuspendLayout();
 			this.menuStrip.SuspendLayout();
 			this.SuspendLayout();
@@ -85,7 +86,8 @@
             this.linkToolStripMenuItem,
             this.toolsToolStripMenuItem,
             this.optionsToolStripMenuItem,
-            this.windowToolStripMenuItem});
+            this.windowToolStripMenuItem,
+            this.functionsToolStripMenuItem});
 			this.menuStrip.Location = new System.Drawing.Point(0, 0);
 			this.menuStrip.Name = "menuStrip";
 			this.menuStrip.Size = new System.Drawing.Size(784, 24);
@@ -119,23 +121,30 @@
 			// newProgramToolStripMenuItem
 			// 
 			this.newProgramToolStripMenuItem.Name = "newProgramToolStripMenuItem";
-			this.newProgramToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+			this.newProgramToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
 			this.newProgramToolStripMenuItem.Text = "&Program";
 			this.newProgramToolStripMenuItem.Click += new System.EventHandler(this.NewProgramToolStripMenuItem_Click);
 			// 
 			// newMatrixToolStripMenuItem
 			// 
 			this.newMatrixToolStripMenuItem.Name = "newMatrixToolStripMenuItem";
-			this.newMatrixToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+			this.newMatrixToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
 			this.newMatrixToolStripMenuItem.Text = "&Matrix";
 			this.newMatrixToolStripMenuItem.Click += new System.EventHandler(this.NewMatrixToolStripMenuItem_Click);
 			// 
 			// newStatisticsDataToolStripMenuItem
 			// 
 			this.newStatisticsDataToolStripMenuItem.Name = "newStatisticsDataToolStripMenuItem";
-			this.newStatisticsDataToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+			this.newStatisticsDataToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
 			this.newStatisticsDataToolStripMenuItem.Text = "Statistics &Data";
 			this.newStatisticsDataToolStripMenuItem.Click += new System.EventHandler(this.NewStatisticsDataToolStripMenuItem_Click);
+			// 
+			// newSolverEquationToolStripMenuItem
+			// 
+			this.newSolverEquationToolStripMenuItem.Name = "newSolverEquationToolStripMenuItem";
+			this.newSolverEquationToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
+			this.newSolverEquationToolStripMenuItem.Text = "&Solver Equation";
+			this.newSolverEquationToolStripMenuItem.Click += new System.EventHandler(this.NewSolverEquationToolStripMenuItem_Click);
 			// 
 			// openToolStripMenuItem
 			// 
@@ -305,6 +314,15 @@
 			this.closeAllToolStripMenuItem.Text = "Close &All";
 			this.closeAllToolStripMenuItem.Click += new System.EventHandler(this.CloseAllToolStripMenuItem_Click);
 			// 
+			// functionsToolStripMenuItem
+			// 
+			this.functionsToolStripMenuItem.Enabled = false;
+			this.functionsToolStripMenuItem.Name = "functionsToolStripMenuItem";
+			this.functionsToolStripMenuItem.Size = new System.Drawing.Size(71, 20);
+			this.functionsToolStripMenuItem.Text = "&Functions";
+			this.functionsToolStripMenuItem.DropDownClosed += new System.EventHandler(this.FunctionMenu_DropDownClosed);
+			this.functionsToolStripMenuItem.DropDownOpening += new System.EventHandler(this.FunctionMenu_DropDownOpening);
+			// 
 			// backgroundWorker
 			// 
 			this.backgroundWorker.WorkerReportsProgress = true;
@@ -312,13 +330,6 @@
 			this.backgroundWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorker_DoWork);
 			this.backgroundWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorker_ProgressChanged);
 			this.backgroundWorker.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorker_RunWorkerCompleted);
-			// 
-			// newSolverEquationToolStripMenuItem
-			// 
-			this.newSolverEquationToolStripMenuItem.Name = "newSolverEquationToolStripMenuItem";
-			this.newSolverEquationToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-			this.newSolverEquationToolStripMenuItem.Text = "&Solver Equation";
-			this.newSolverEquationToolStripMenuItem.Click += new System.EventHandler(this.NewSolverEquationToolStripMenuItem_Click);
 			// 
 			// Main
 			// 
@@ -332,6 +343,7 @@
 			this.Name = "Main";
 			this.Text = "EL-9300";
 			this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
+			this.MdiChildActivate += new System.EventHandler(this.Main_MdiChildActivate);
 			this.Shown += new System.EventHandler(this.Main_Shown);
 			this.statusStrip.ResumeLayout(false);
 			this.statusStrip.PerformLayout();
@@ -378,6 +390,7 @@
 		private System.Windows.Forms.ToolStripMenuItem newStatisticsDataToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem newMatrixToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem newSolverEquationToolStripMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem functionsToolStripMenuItem;
 	}
 }
 

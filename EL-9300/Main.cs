@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Ports;
 using System.Windows.Forms;
+using System.Xml;
 
 namespace Sharp.EL9300 {
 	public partial class Main : Form {
@@ -19,6 +20,7 @@ namespace Sharp.EL9300 {
 
 		public Main(string[] args) : this() {
 			OpenFiles(args);
+			PopulateFunctionsMenu();
 		}
 
 		private void Main_Shown(object sender, System.EventArgs e) {
@@ -162,6 +164,85 @@ namespace Sharp.EL9300 {
 		private void EnableEL9300InterfaceToolStripMenuItem_Click(object sender, EventArgs e) {
 			// If we're open, close; if we're close, open.
 			ToggleInterface();
+		}
+
+		#endregion
+
+		#region Functions menu
+
+		void PopulateFunctionsMenu() {
+			var functionsXml = new XmlDocument();
+			functionsXml.LoadXml(Properties.Resources.Menus);
+			PopulateFunctionsMenu(functionsToolStripMenuItem, functionsXml.DocumentElement);
+		}
+
+		void PopulateFunctionsMenu(ToolStripMenuItem menu, XmlNode node) {
+			foreach (XmlNode childNode in node.ChildNodes) {
+				switch (childNode.Name) {
+					case "menu":
+						var menuItem = new ToolStripMenuItem(childNode.Attributes["name"].Value);
+						menu.DropDownItems.Add(menuItem);
+						PopulateFunctionsMenu(menuItem, childNode);
+						break;
+					case "item":
+						var itemItem = new ToolStripMenuItem(Symbols.FromPlainText(childNode.InnerText)) {
+							Tag = byte.Parse(childNode.Attributes["token"].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+						};
+						itemItem.Click += FunctionItem_Click;
+						menu.DropDownItems.Add(itemItem);
+						break;
+				}
+			}
+		}
+
+		int UpdateFunctionMenuVisibility(ToolStripMenuItem menu) {
+			var enabledItemCount = 0;
+			foreach (ToolStripMenuItem childItem  in menu.DropDownItems) {
+				if (childItem.Tag is byte token) {
+					if (ActiveMdiChild is ITokenInsertable tokenInsertable && tokenInsertable.CanInsertToken(token)) {
+						childItem.Visible = true;
+						++enabledItemCount;
+					} else {
+						childItem.Visible = false;
+					}
+				} else if (childItem.DropDownItems.Count > 0) {
+					var enabledSubItems = UpdateFunctionMenuVisibility(childItem);
+					if (enabledSubItems > 0) {
+						childItem.Visible = true;
+						++enabledItemCount;
+					} else {
+						childItem.Visible = false;
+					}
+				}
+			}
+			return enabledItemCount;
+		}
+
+		void ResetFunctionMenuVisibility(ToolStripMenuItem menu) {
+			foreach (ToolStripMenuItem childItem in menu.DropDownItems) {
+				childItem.Visible = true;
+				if (childItem.HasDropDownItems) {
+					ResetFunctionMenuVisibility(childItem);
+				}
+			}
+		}
+
+		private void FunctionMenu_DropDownOpening(object sender, EventArgs e) {
+			if (sender is ToolStripMenuItem menuItem) {
+				UpdateFunctionMenuVisibility(menuItem);
+			}
+		}
+
+		private void FunctionMenu_DropDownClosed(object sender, EventArgs e) {
+			if (sender is ToolStripMenuItem menuItem) {
+				ResetFunctionMenuVisibility(menuItem);
+			}
+		}
+
+		private void FunctionItem_Click(object sender, EventArgs e) {
+			if (sender is ToolStripMenuItem menuItem && menuItem.Tag is byte token && ActiveMdiChild is ITokenInsertable tokenInsertable) {
+				tokenInsertable.InsertToken(token);
+			}
 		}
 
 		#endregion
@@ -753,6 +834,15 @@ namespace Sharp.EL9300 {
 		private void CloseAllToolStripMenuItem_Click(object sender, EventArgs e) {
 			foreach (var item in MdiChildren) {
 				item.Close();
+			}
+		}
+
+		private void Main_MdiChildActivate(object sender, EventArgs e) {
+			if (ActiveEditor is ITokenInsertable) {
+				ResetFunctionMenuVisibility(functionsToolStripMenuItem);
+				functionsToolStripMenuItem.Enabled = true;
+			} else {
+				functionsToolStripMenuItem.Enabled = false;
 			}
 		}
 
