@@ -71,7 +71,7 @@ namespace Sharp.EL9300 {
 				return false;
 			} else if (Array.FindIndex(SerialPort.GetPortNames(), portName => portName == serialPortName) < 0) {
 				// We haven't selected a valid serial port yet.
-				MessageBox.Show(this, "Please select a serial port from the options menu.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+				MessageBox.Show(this, "Please select a serial port from the link menu.", Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
 				return false;
 			}
 
@@ -125,24 +125,7 @@ namespace Sharp.EL9300 {
 
 		#endregion
 
-		#region Options menu
-
-		private void OptionsToolStripMenuItem_DropDownOpening(object sender, EventArgs e) {
-			// Populate the list of serial ports.
-			serialPortToolStripMenuItem.DropDownItems.Clear();
-			serialPortToolStripMenuItem.Enabled = false;
-			foreach (var portName in SerialPort.GetPortNames()) {
-				var serialPortMenuItem = new ToolStripMenuItem(portName) {
-					Tag = portName,
-					Checked = portName == Properties.Settings.Default.SerialPort,
-				};
-				serialPortToolStripMenuItem.DropDownItems.Add(serialPortMenuItem);
-				serialPortMenuItem.Click += SerialPortMenuItem_Click;
-			}
-			serialPortToolStripMenuItem.Enabled = serialPortToolStripMenuItem.DropDownItems.Count > 0;
-			// Mark whether the port is currently open or not.
-			enableEL9300InterfaceToolStripMenuItem.Checked = PaBus.IsOpen();
-		}
+		#region Link options
 
 		private void SerialPortMenuItem_Click(object sender, EventArgs e) {
 			// Switch to the new serial port.
@@ -592,7 +575,26 @@ namespace Sharp.EL9300 {
 
 
 		private void LinkToolStripMenuItem_DropDownOpening(object sender, EventArgs e) {
+
+			// Enable/disable the send/receive items
 			sendToolStripMenuItem.Enabled = receiveToolStripMenuItem.Enabled = InterfaceIsOn();
+
+			// Populate the list of serial ports.
+			serialPortToolStripMenuItem.DropDownItems.Clear();
+			serialPortToolStripMenuItem.Enabled = false;
+			foreach (var portName in SerialPort.GetPortNames()) {
+				var serialPortMenuItem = new ToolStripMenuItem(portName) {
+					Tag = portName,
+					Checked = portName == Properties.Settings.Default.SerialPort,
+				};
+				serialPortToolStripMenuItem.DropDownItems.Add(serialPortMenuItem);
+				serialPortMenuItem.Click += SerialPortMenuItem_Click;
+			}
+			serialPortToolStripMenuItem.Enabled = serialPortToolStripMenuItem.DropDownItems.Count > 0;
+			
+			// Mark whether the port is currently open or not.
+			enableEL9300InterfaceToolStripMenuItem.Checked = InterfaceIsOn();
+
 		}
 
 		private void SendToolStripMenuItem_Click(object sender, EventArgs e) {

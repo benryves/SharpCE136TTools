@@ -35,7 +35,7 @@
 			this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.saveAsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
+			this.fileToolStripMenuSeparator = new System.Windows.Forms.ToolStripSeparator();
 			this.exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.linkToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.sendToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -43,21 +43,21 @@
 			this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.groupFilesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.ungroupFilesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.optionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.enableEL9300InterfaceToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.serialPortToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.windowToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.arrangeIconsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.toolStripMenuItem2 = new System.Windows.Forms.ToolStripSeparator();
+			this.windowToolStripMenuSeparator1 = new System.Windows.Forms.ToolStripSeparator();
 			this.cascadeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.horizontalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.verticalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripSeparator();
+			this.windowToolStripMenuSeparator2 = new System.Windows.Forms.ToolStripSeparator();
 			this.closeAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.functionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
 			this.backgroundWorker = new System.ComponentModel.BackgroundWorker();
 			this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
 			this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
+			this.enableEL9300InterfaceToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.serialPortToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.linkToolStripMenuSeparator = new System.Windows.Forms.ToolStripSeparator();
 			this.statusStrip.SuspendLayout();
 			this.menuStrip.SuspendLayout();
 			this.SuspendLayout();
@@ -85,7 +85,6 @@
             this.fileToolStripMenuItem,
             this.linkToolStripMenuItem,
             this.toolsToolStripMenuItem,
-            this.optionsToolStripMenuItem,
             this.windowToolStripMenuItem,
             this.functionsToolStripMenuItem});
 			this.menuStrip.Location = new System.Drawing.Point(0, 0);
@@ -101,7 +100,7 @@
             this.openToolStripMenuItem,
             this.saveToolStripMenuItem,
             this.saveAsToolStripMenuItem,
-            this.toolStripMenuItem1,
+            this.fileToolStripMenuSeparator,
             this.exitToolStripMenuItem});
 			this.fileToolStripMenuItem.Name = "fileToolStripMenuItem";
 			this.fileToolStripMenuItem.Size = new System.Drawing.Size(37, 20);
@@ -171,10 +170,10 @@
 			this.saveAsToolStripMenuItem.Text = "Save &As...";
 			this.saveAsToolStripMenuItem.Click += new System.EventHandler(this.SaveAsToolStripMenuItem_Click);
 			// 
-			// toolStripMenuItem1
+			// fileToolStripMenuSeparator
 			// 
-			this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-			this.toolStripMenuItem1.Size = new System.Drawing.Size(192, 6);
+			this.fileToolStripMenuSeparator.Name = "fileToolStripMenuSeparator";
+			this.fileToolStripMenuSeparator.Size = new System.Drawing.Size(192, 6);
 			// 
 			// exitToolStripMenuItem
 			// 
@@ -188,7 +187,10 @@
 			// 
 			this.linkToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.sendToolStripMenuItem,
-            this.receiveToolStripMenuItem});
+            this.receiveToolStripMenuItem,
+            this.linkToolStripMenuSeparator,
+            this.enableEL9300InterfaceToolStripMenuItem,
+            this.serialPortToolStripMenuItem});
 			this.linkToolStripMenuItem.Name = "linkToolStripMenuItem";
 			this.linkToolStripMenuItem.Size = new System.Drawing.Size(41, 20);
 			this.linkToolStripMenuItem.Text = "&Link";
@@ -197,14 +199,14 @@
 			// sendToolStripMenuItem
 			// 
 			this.sendToolStripMenuItem.Name = "sendToolStripMenuItem";
-			this.sendToolStripMenuItem.Size = new System.Drawing.Size(123, 22);
+			this.sendToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
 			this.sendToolStripMenuItem.Text = "&Send...";
 			this.sendToolStripMenuItem.Click += new System.EventHandler(this.SendToolStripMenuItem_Click);
 			// 
 			// receiveToolStripMenuItem
 			// 
 			this.receiveToolStripMenuItem.Name = "receiveToolStripMenuItem";
-			this.receiveToolStripMenuItem.Size = new System.Drawing.Size(123, 22);
+			this.receiveToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
 			this.receiveToolStripMenuItem.Text = "&Receive...";
 			this.receiveToolStripMenuItem.Click += new System.EventHandler(this.ReceiveToolStripMenuItem_Click);
 			// 
@@ -221,48 +223,25 @@
 			// 
 			this.groupFilesToolStripMenuItem.Enabled = false;
 			this.groupFilesToolStripMenuItem.Name = "groupFilesToolStripMenuItem";
-			this.groupFilesToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
+			this.groupFilesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.groupFilesToolStripMenuItem.Text = "&Group Files...";
 			// 
 			// ungroupFilesToolStripMenuItem
 			// 
 			this.ungroupFilesToolStripMenuItem.Name = "ungroupFilesToolStripMenuItem";
-			this.ungroupFilesToolStripMenuItem.Size = new System.Drawing.Size(156, 22);
+			this.ungroupFilesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.ungroupFilesToolStripMenuItem.Text = "&Ungroup Files...";
 			this.ungroupFilesToolStripMenuItem.Click += new System.EventHandler(this.UngroupFilesToolStripMenuItem_Click);
-			// 
-			// optionsToolStripMenuItem
-			// 
-			this.optionsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.enableEL9300InterfaceToolStripMenuItem,
-            this.serialPortToolStripMenuItem});
-			this.optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-			this.optionsToolStripMenuItem.Size = new System.Drawing.Size(61, 20);
-			this.optionsToolStripMenuItem.Text = "&Options";
-			this.optionsToolStripMenuItem.DropDownOpening += new System.EventHandler(this.OptionsToolStripMenuItem_DropDownOpening);
-			// 
-			// enableEL9300InterfaceToolStripMenuItem
-			// 
-			this.enableEL9300InterfaceToolStripMenuItem.Name = "enableEL9300InterfaceToolStripMenuItem";
-			this.enableEL9300InterfaceToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
-			this.enableEL9300InterfaceToolStripMenuItem.Text = "&Enable EL-9300 Interface";
-			this.enableEL9300InterfaceToolStripMenuItem.Click += new System.EventHandler(this.EnableEL9300InterfaceToolStripMenuItem_Click);
-			// 
-			// serialPortToolStripMenuItem
-			// 
-			this.serialPortToolStripMenuItem.Name = "serialPortToolStripMenuItem";
-			this.serialPortToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
-			this.serialPortToolStripMenuItem.Text = "&Serial Port";
 			// 
 			// windowToolStripMenuItem
 			// 
 			this.windowToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.arrangeIconsToolStripMenuItem,
-            this.toolStripMenuItem2,
+            this.windowToolStripMenuSeparator1,
             this.cascadeToolStripMenuItem,
             this.horizontalToolStripMenuItem,
             this.verticalToolStripMenuItem,
-            this.toolStripMenuItem3,
+            this.windowToolStripMenuSeparator2,
             this.closeAllToolStripMenuItem});
 			this.windowToolStripMenuItem.Name = "windowToolStripMenuItem";
 			this.windowToolStripMenuItem.Size = new System.Drawing.Size(63, 20);
@@ -272,45 +251,45 @@
 			// arrangeIconsToolStripMenuItem
 			// 
 			this.arrangeIconsToolStripMenuItem.Name = "arrangeIconsToolStripMenuItem";
-			this.arrangeIconsToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+			this.arrangeIconsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.arrangeIconsToolStripMenuItem.Text = "Arrange &Icons";
 			this.arrangeIconsToolStripMenuItem.Click += new System.EventHandler(this.ArrangeIconsToolStripMenuItem_Click);
 			// 
-			// toolStripMenuItem2
+			// windowToolStripMenuSeparator1
 			// 
-			this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-			this.toolStripMenuItem2.Size = new System.Drawing.Size(144, 6);
+			this.windowToolStripMenuSeparator1.Name = "windowToolStripMenuSeparator1";
+			this.windowToolStripMenuSeparator1.Size = new System.Drawing.Size(177, 6);
 			// 
 			// cascadeToolStripMenuItem
 			// 
 			this.cascadeToolStripMenuItem.Name = "cascadeToolStripMenuItem";
-			this.cascadeToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+			this.cascadeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.cascadeToolStripMenuItem.Text = "&Cascade";
 			this.cascadeToolStripMenuItem.Click += new System.EventHandler(this.CascadeToolStripMenuItem_Click);
 			// 
 			// horizontalToolStripMenuItem
 			// 
 			this.horizontalToolStripMenuItem.Name = "horizontalToolStripMenuItem";
-			this.horizontalToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+			this.horizontalToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.horizontalToolStripMenuItem.Text = "&Horizontal";
 			this.horizontalToolStripMenuItem.Click += new System.EventHandler(this.HorizontalToolStripMenuItem_Click);
 			// 
 			// verticalToolStripMenuItem
 			// 
 			this.verticalToolStripMenuItem.Name = "verticalToolStripMenuItem";
-			this.verticalToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+			this.verticalToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.verticalToolStripMenuItem.Text = "&Vertical";
 			this.verticalToolStripMenuItem.Click += new System.EventHandler(this.VerticalToolStripMenuItem_Click);
 			// 
-			// toolStripMenuItem3
+			// windowToolStripMenuSeparator2
 			// 
-			this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-			this.toolStripMenuItem3.Size = new System.Drawing.Size(144, 6);
+			this.windowToolStripMenuSeparator2.Name = "windowToolStripMenuSeparator2";
+			this.windowToolStripMenuSeparator2.Size = new System.Drawing.Size(177, 6);
 			// 
 			// closeAllToolStripMenuItem
 			// 
 			this.closeAllToolStripMenuItem.Name = "closeAllToolStripMenuItem";
-			this.closeAllToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+			this.closeAllToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
 			this.closeAllToolStripMenuItem.Text = "Close &All";
 			this.closeAllToolStripMenuItem.Click += new System.EventHandler(this.CloseAllToolStripMenuItem_Click);
 			// 
@@ -330,6 +309,24 @@
 			this.backgroundWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorker_DoWork);
 			this.backgroundWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorker_ProgressChanged);
 			this.backgroundWorker.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorker_RunWorkerCompleted);
+			// 
+			// enableEL9300InterfaceToolStripMenuItem
+			// 
+			this.enableEL9300InterfaceToolStripMenuItem.Name = "enableEL9300InterfaceToolStripMenuItem";
+			this.enableEL9300InterfaceToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
+			this.enableEL9300InterfaceToolStripMenuItem.Text = "&Enable EL-9300 Interface";
+			this.enableEL9300InterfaceToolStripMenuItem.Click += new System.EventHandler(this.EnableEL9300InterfaceToolStripMenuItem_Click);
+			// 
+			// serialPortToolStripMenuItem
+			// 
+			this.serialPortToolStripMenuItem.Name = "serialPortToolStripMenuItem";
+			this.serialPortToolStripMenuItem.Size = new System.Drawing.Size(202, 22);
+			this.serialPortToolStripMenuItem.Text = "&Serial Port";
+			// 
+			// linkToolStripMenuSeparator
+			// 
+			this.linkToolStripMenuSeparator.Name = "linkToolStripMenuSeparator";
+			this.linkToolStripMenuSeparator.Size = new System.Drawing.Size(199, 6);
 			// 
 			// Main
 			// 
@@ -363,26 +360,23 @@
 		private System.Windows.Forms.ToolStripMenuItem linkToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem sendToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem receiveToolStripMenuItem;
-		private System.Windows.Forms.ToolStripMenuItem optionsToolStripMenuItem;
-		private System.Windows.Forms.ToolStripMenuItem enableEL9300InterfaceToolStripMenuItem;
-		private System.Windows.Forms.ToolStripMenuItem serialPortToolStripMenuItem;
 		private System.Windows.Forms.ToolStripStatusLabel statusLabel;
 		private System.ComponentModel.BackgroundWorker backgroundWorker;
 		private System.Windows.Forms.OpenFileDialog openFileDialog;
 		private System.Windows.Forms.SaveFileDialog saveFileDialog;
 		private System.Windows.Forms.ToolStripMenuItem openToolStripMenuItem;
-		private System.Windows.Forms.ToolStripSeparator toolStripMenuItem1;
+		private System.Windows.Forms.ToolStripSeparator fileToolStripMenuSeparator;
 		private System.Windows.Forms.ToolStripMenuItem saveAsToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem saveToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem newToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem newProgramToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem windowToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem arrangeIconsToolStripMenuItem;
-		private System.Windows.Forms.ToolStripSeparator toolStripMenuItem2;
+		private System.Windows.Forms.ToolStripSeparator windowToolStripMenuSeparator1;
 		private System.Windows.Forms.ToolStripMenuItem cascadeToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem horizontalToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem verticalToolStripMenuItem;
-		private System.Windows.Forms.ToolStripSeparator toolStripMenuItem3;
+		private System.Windows.Forms.ToolStripSeparator windowToolStripMenuSeparator2;
 		private System.Windows.Forms.ToolStripMenuItem closeAllToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem toolsToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem groupFilesToolStripMenuItem;
@@ -391,6 +385,9 @@
 		private System.Windows.Forms.ToolStripMenuItem newMatrixToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem newSolverEquationToolStripMenuItem;
 		private System.Windows.Forms.ToolStripMenuItem functionsToolStripMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem enableEL9300InterfaceToolStripMenuItem;
+		private System.Windows.Forms.ToolStripSeparator linkToolStripMenuSeparator;
+		private System.Windows.Forms.ToolStripMenuItem serialPortToolStripMenuItem;
 	}
 }
 
