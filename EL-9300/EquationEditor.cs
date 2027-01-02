@@ -1421,17 +1421,18 @@ namespace Sharp.EL9300 {
 		}
 
 		protected override void OnKeyPress(KeyPressEventArgs e) {
-			try {
-				// Very hacky!
-				var token = Tokeniser.GetBytes(ProgramMode.Real, e.KeyChar.ToString());
+			// Somewhat hacky!
+			if (Tokeniser.TryGetBytes(ProgramMode.Real, e.KeyChar.ToString(), out byte[] token, out _)) {
 				foreach (var item in token) {
-					e.Handled |= InsertToken(item);
+					if (Tokeniser.CanUseTokenInSolver(item)) {
+						e.Handled |= InsertToken(item);
+					}
 				}
-			} catch { }
+			}
+
 			if (!e.Handled) {
 				base.OnKeyPress(e);
 			}
-
 		}
 
 		#endregion

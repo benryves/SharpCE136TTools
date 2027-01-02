@@ -87,7 +87,7 @@ namespace Sharp.EL9300 {
 		}
 
 		public bool CanInsertToken(byte token) {
-			return Tokeniser.CanUseTokenInMode(ProgramMode, token);
+			return Tokeniser.CanUseTokenInProgramMode(ProgramMode, token);
 		}
 
 		#endregion

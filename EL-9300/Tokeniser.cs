@@ -14,6 +14,7 @@ namespace Sharp.EL9300 {
 		static readonly SortedDictionary<string, byte[]>[] AllTokens;
 
 		static readonly ProgramMode[] TokenProgramModes;
+		static readonly bool[] TokenSolver;
 
 		class TokeniserTokenSorter : IComparer<string> {
 			public int Compare(string x, string y) {
@@ -34,16 +35,21 @@ namespace Sharp.EL9300 {
 			throw new InvalidEnumArgumentException();
 		}
 
-		public static bool CanUseTokenInMode(ProgramMode mode, byte token) {
+		public static bool CanUseTokenInProgramMode(ProgramMode mode, byte token) {
 			// Check the mode
 			ProgramModeIndex(mode);
 			return (TokenProgramModes[token] & mode) != 0;
+		}
+
+		public static bool CanUseTokenInSolver(byte token) {
+			return TokenSolver[token];
 		}
 
 		static Tokeniser() {
 
 			// Load tokens
 			TokenProgramModes = new ProgramMode[256];
+			TokenSolver = new bool[256];
 			OneByteTokens = new Dictionary<byte, string>();
 			AllTokens = new SortedDictionary<string, byte[]>[ProgramModeCount];
 			for (int i = 0; i < AllTokens.Length; ++i) {
@@ -61,7 +67,7 @@ namespace Sharp.EL9300 {
 				OneByteTokens.Add(numKey, value);
 				
 				var modes = (ProgramMode)0x1F;
-				var modesAttribute = tokenNode.Attributes["mode"];
+				var modesAttribute = tokenNode.Attributes["program"];
 				if (modesAttribute != null) {
 					modes = (ProgramMode)byte.Parse(modesAttribute.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 				}
@@ -74,8 +80,13 @@ namespace Sharp.EL9300 {
 						}
 					}
 				}
-				
 
+				var solver = false;
+				var solverAttribute = tokenNode.Attributes["solver"];
+				if (solverAttribute != null) {
+					solver = solverAttribute.Value == "true" || solverAttribute.Value == "1";
+				}
+				TokenSolver[numKey] = solver;
 			}
 
 			// Convert plain text tokens to symbol text tokens for matching
@@ -132,7 +143,14 @@ namespace Sharp.EL9300 {
 		}
 		
 		public static byte[] GetBytes(ProgramMode mode, string s) {
+			if (TryGetBytes(mode, s, out byte[] result, out string remaining)) {
+				return result;
+			} else {
+				throw new InvalidDataException("Could not tokenise line from '" + remaining + "'.");
+			}
+		}
 
+		public static bool TryGetBytes(ProgramMode mode, string s, out byte[] bytes, out string remaining) {
 			var modeIndex = ProgramModeIndex(mode);
 
 			var result = new List<byte>(s.Length / 2);
@@ -166,12 +184,17 @@ namespace Sharp.EL9300 {
 				}
 
 				if (!foundMatch) {
-					throw new InvalidDataException("Could not tokenise line from '" + workingLine + "'.");
+					bytes = result.ToArray();
+					remaining = workingLine;
+					return false;
 				}
 
 				workingLine = workingLine.TrimStart('\\');
 			}
-			return result.ToArray();
+
+			bytes = result.ToArray();
+			remaining = default;
+			return true;
 		}
 	}
 }

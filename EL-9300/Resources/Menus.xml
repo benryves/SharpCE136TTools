@@ -32,8 +32,8 @@
 			<item token="86">x@^-1@</item>
 			<item token="90">log</item>
 			<item token="91">ln</item>
-			<item token="92">@10@^</item>
-			<item token="93">e^</item>
+			<item token="92">@10@@x@</item>
+			<item token="93">e@x@</item>
 		</menu>
 		<menu name="CALC">
 			<item token="7D">d/dx(</item>

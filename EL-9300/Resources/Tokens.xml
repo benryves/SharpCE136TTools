@@ -1,239 +1,239 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tokens>
 	<!-- <token value="00"></token> -->
-	<token value="01" mode="08">@i@</token>
-	<token value="02" mode="08">@complex_angle@</token>
-	<token value="03">.</token>
-	<token value="04">@EE@</token>
+	<token value="01" program="08">@i@</token>
+	<token value="02" program="08">@complex_angle@</token>
+	<token value="03" solver="true">.</token>
+	<token value="04" solver="true">@EE@</token>
 	<!-- <token value="05"></token> -->
-	<token value="06" mode="00">Y1</token>
-	<token value="07" mode="00">Y2</token>
-	<token value="08" mode="00">Y3</token>
-	<token value="09" mode="00">Y4</token>
-	<token value="0A" mode="00">R1</token>
-	<token value="0B" mode="00">R2</token>
-	<token value="0C" mode="00">Y1T</token>
-	<token value="0D" mode="00">X1T</token>
-	<token value="0E" mode="00">Y2T</token>
-	<token value="0F" mode="00">X2T</token>
-	<token value="10">@0@</token>
-	<token value="11">@1@</token>
-	<token value="12">@2@</token>
-	<token value="13">@3@</token>
-	<token value="14">@4@</token>
-	<token value="15">@5@</token>
-	<token value="16">@6@</token>
-	<token value="17">@7@</token>
-	<token value="18">@8@</token>
-	<token value="19">@9@</token>
+	<token value="06" program="00">Y1</token>
+	<token value="07" program="00">Y2</token>
+	<token value="08" program="00">Y3</token>
+	<token value="09" program="00">Y4</token>
+	<token value="0A" program="00">R1</token>
+	<token value="0B" program="00">R2</token>
+	<token value="0C" program="00">Y1T</token>
+	<token value="0D" program="00">X1T</token>
+	<token value="0E" program="00">Y2T</token>
+	<token value="0F" program="00">X2T</token>
+	<token value="10" solver="true">@0@</token>
+	<token value="11" solver="true">@1@</token>
+	<token value="12" solver="true">@2@</token>
+	<token value="13" solver="true">@3@</token>
+	<token value="14" solver="true">@4@</token>
+	<token value="15" solver="true">@5@</token>
+	<token value="16" solver="true">@6@</token>
+	<token value="17" solver="true">@7@</token>
+	<token value="18" solver="true">@8@</token>
+	<token value="19" solver="true">@9@</token>
 	<token value="1A">_</token>
 	<!-- <token value="1B"></token> -->
-	<token value="1C" mode="11">@sigma@x</token>
-	<token value="1D" mode="11">@sigma@y</token>
-	<token value="1E" mode="11">sy</token>
-	<token value="1F" mode="11">sx</token>
+	<token value="1C" program="11">@sigma@x</token>
+	<token value="1D" program="11">@sigma@y</token>
+	<token value="1E" program="11">sy</token>
+	<token value="1F" program="11">sx</token>
 	<token value="20"><![CDATA[ ]]></token>
-	<token value="21" mode="11">@n@</token>
-	<token value="22" mode="11">@SIGMA@x</token>
-	<token value="23" mode="11">@SIGMA@x@^2@</token>
-	<token value="24" mode="11">@SIGMA@xy</token>
-	<token value="25" mode="11">@SIGMA@y</token>
-	<token value="26" mode="11">@SIGMA@y@^2@</token>
-	<token value="27" mode="11">xmin</token>
-	<token value="28" mode="11">xmax</token>
-	<token value="29" mode="11">ymin</token>
-	<token value="2A" mode="11">ymax</token>
-	<token value="2B" mode="11">@x_mean@</token>
-	<token value="2C" mode="11">@y_mean@</token>
-	<token value="2D" mode="11">@a@</token>
-	<token value="2E" mode="11">@b@</token>
-	<token value="2F" mode="11">@r@</token>
-	<token value="30">0</token>
-	<token value="31">1</token>
-	<token value="32">2</token>
-	<token value="33">3</token>
-	<token value="34">4</token>
-	<token value="35">5</token>
-	<token value="36">6</token>
-	<token value="37">7</token>
-	<token value="38">8</token>
-	<token value="39">9</token>
-	<token value="3A" mode="02">@A@</token>
-	<token value="3B" mode="02">@B@</token>
-	<token value="3C" mode="02">@C@</token>
-	<token value="3D" mode="02">@D@</token>
-	<token value="3E" mode="02">@E@</token>
-	<token value="3F" mode="02">@F@</token>
-	<token value="40" mode="10">St</token>
-	<token value="41">A</token>
-	<token value="42">B</token>
-	<token value="43">C</token>
-	<token value="44">D</token>
-	<token value="45">E</token>
-	<token value="46">F</token>
-	<token value="47">G</token>
-	<token value="48">H</token>
-	<token value="49">I</token>
-	<token value="4A">J</token>
-	<token value="4B">K</token>
-	<token value="4C">L</token>
-	<token value="4D">M</token>
-	<token value="4E">N</token>
-	<token value="4F">O</token>
-	<token value="50">P</token>
-	<token value="51">Q</token>
-	<token value="52">R</token>
-	<token value="53">S</token>
-	<token value="54">T</token>
-	<token value="55">U</token>
-	<token value="56">V</token>
-	<token value="57">W</token>
-	<token value="58">X</token>
-	<token value="59">Y</token>
-	<token value="5A">Z</token>
-	<token value="5B" mode="00">Ans</token>
-	<token value="5C">@theta@</token>
-	<token value="5D" mode="1D">random</token>
-	<token value="5E" mode="1D">@pi@</token>
+	<token value="21" program="11">@n@</token>
+	<token value="22" program="11">@SIGMA@x</token>
+	<token value="23" program="11">@SIGMA@x@^2@</token>
+	<token value="24" program="11">@SIGMA@xy</token>
+	<token value="25" program="11">@SIGMA@y</token>
+	<token value="26" program="11">@SIGMA@y@^2@</token>
+	<token value="27" program="11">xmin</token>
+	<token value="28" program="11">xmax</token>
+	<token value="29" program="11">ymin</token>
+	<token value="2A" program="11">ymax</token>
+	<token value="2B" program="11">@x_mean@</token>
+	<token value="2C" program="11">@y_mean@</token>
+	<token value="2D" program="11">@a@</token>
+	<token value="2E" program="11">@b@</token>
+	<token value="2F" program="11">@r@</token>
+	<token value="30" solver="true">0</token>
+	<token value="31" solver="true">1</token>
+	<token value="32" solver="true">2</token>
+	<token value="33" solver="true">3</token>
+	<token value="34" solver="true">4</token>
+	<token value="35" solver="true">5</token>
+	<token value="36" solver="true">6</token>
+	<token value="37" solver="true">7</token>
+	<token value="38" solver="true">8</token>
+	<token value="39" solver="true">9</token>
+	<token value="3A" program="02">@A@</token>
+	<token value="3B" program="02">@B@</token>
+	<token value="3C" program="02">@C@</token>
+	<token value="3D" program="02">@D@</token>
+	<token value="3E" program="02">@E@</token>
+	<token value="3F" program="02">@F@</token>
+	<token value="40" program="10">St</token>
+	<token value="41" solver="true">A</token>
+	<token value="42" solver="true">B</token>
+	<token value="43" solver="true">C</token>
+	<token value="44" solver="true">D</token>
+	<token value="45" solver="true">E</token>
+	<token value="46" solver="true">F</token>
+	<token value="47" solver="true">G</token>
+	<token value="48" solver="true">H</token>
+	<token value="49" solver="true">I</token>
+	<token value="4A" solver="true">J</token>
+	<token value="4B" solver="true">K</token>
+	<token value="4C" solver="true">L</token>
+	<token value="4D" solver="true">M</token>
+	<token value="4E" solver="true">N</token>
+	<token value="4F" solver="true">O</token>
+	<token value="50" solver="true">P</token>
+	<token value="51" solver="true">Q</token>
+	<token value="52" solver="true">R</token>
+	<token value="53" solver="true">S</token>
+	<token value="54" solver="true">T</token>
+	<token value="55" solver="true">U</token>
+	<token value="56" solver="true">V</token>
+	<token value="57" solver="true">W</token>
+	<token value="58" solver="true">X</token>
+	<token value="59" solver="true">Y</token>
+	<token value="5A" solver="true">Z</token>
+	<token value="5B" program="00">Ans</token>
+	<token value="5C" solver="true">@theta@</token>
+	<token value="5D" program="1D">random</token>
+	<token value="5E" program="1D" solver="true">@pi@</token>
 	<!-- <token value="5F"></token> -->
 	<!-- <token value="60"></token> -->
-	<token value="61">a</token>
-	<token value="62">b</token>
-	<token value="63">c</token>
-	<token value="64">d</token>
-	<token value="65">e</token>
-	<token value="66">f</token>
-	<token value="67">g</token>
-	<token value="68">h</token>
-	<token value="69">i</token>
-	<token value="6A">j</token>
-	<token value="6B">k</token>
-	<token value="6C">l</token>
-	<token value="6D">m</token>
-	<token value="6E">n</token>
-	<token value="6F">o</token>
-	<token value="70">p</token>
-	<token value="71">q</token>
-	<token value="72">r</token>
-	<token value="73">s</token>
-	<token value="74">t</token>
-	<token value="75">u</token>
-	<token value="76">v</token>
-	<token value="77">w</token>
-	<token value="78">x</token>
-	<token value="79">y</token>
-	<token value="7A">z</token>
-	<token value="7B" mode="01">@integral@</token>
-	<token value="7C" mode="01">dx</token>
-	<token value="7D" mode="01">d/dx(</token>
-	<token value="7E" mode="04">mat </token>
-	<token value="7F" mode="04">dim </token>
-	<token value="80" mode="04">row swap(</token>
-	<token value="81" mode="04">row plus(</token>
-	<token value="82" mode="04">row mult(</token>
-	<token value="83" mode="04">row m.p.(</token>
-	<token value="84" mode="01">@-&gt;@deg </token>
-	<token value="85" mode="01">@-&gt;@dms </token>
-	<token value="86" mode="1D">@^-1@</token>
-	<token value="87" mode="1D">@^2@</token>
-	<token value="88" mode="15">!</token>
-	<token value="89" mode="1D">^</token>
-	<token value="8A" mode="15">@Com@</token>
-	<token value="8B" mode="15">@Per@</token>
-	<token value="8C" mode="1D" enabled="disabled">^</token>
-	<token value="8D" mode="1D">@x@@root@</token>
+	<token value="61" solver="true">a</token>
+	<token value="62" solver="true">b</token>
+	<token value="63" solver="true">c</token>
+	<token value="64" solver="true">d</token>
+	<token value="65" solver="true">e</token>
+	<token value="66" solver="true">f</token>
+	<token value="67" solver="true">g</token>
+	<token value="68" solver="true">h</token>
+	<token value="69" solver="true">i</token>
+	<token value="6A" solver="true">j</token>
+	<token value="6B" solver="true">k</token>
+	<token value="6C" solver="true">l</token>
+	<token value="6D" solver="true">m</token>
+	<token value="6E" solver="true">n</token>
+	<token value="6F" solver="true">o</token>
+	<token value="70" solver="true">p</token>
+	<token value="71" solver="true">q</token>
+	<token value="72" solver="true">r</token>
+	<token value="73" solver="true">s</token>
+	<token value="74" solver="true">t</token>
+	<token value="75" solver="true">u</token>
+	<token value="76" solver="true">v</token>
+	<token value="77" solver="true">w</token>
+	<token value="78" solver="true">x</token>
+	<token value="79" solver="true">y</token>
+	<token value="7A" solver="true">z</token>
+	<token value="7B" program="01">@integral@</token>
+	<token value="7C" program="01">dx</token>
+	<token value="7D" program="01">d/dx(</token>
+	<token value="7E" program="04">mat </token>
+	<token value="7F" program="04">dim </token>
+	<token value="80" program="04">row swap(</token>
+	<token value="81" program="04">row plus(</token>
+	<token value="82" program="04">row mult(</token>
+	<token value="83" program="04">row m.p.(</token>
+	<token value="84" program="01">@-&gt;@deg </token>
+	<token value="85" program="01">@-&gt;@dms </token>
+	<token value="86" program="1D" solver="true">@^-1@</token>
+	<token value="87" program="1D" solver="true">@^2@</token>
+	<token value="88" program="15">!</token>
+	<token value="89" program="1D" solver="true">^</token>
+	<token value="8A" program="15">@Com@</token>
+	<token value="8B" program="15">@Per@</token>
+	<token value="8C" program="1D" enabled="disabled">^</token>
+	<token value="8D" program="1D" solver="true">@x@@root@</token>
 	<token value="8E" enabled="disabled"><![CDATA[ ]]></token>
 	<!-- <token value="8F"></token> -->
-	<token value="90" mode="1D">log </token>
-	<token value="91" mode="1D">ln </token>
-	<token value="92" mode="1D">@10@^</token>
-	<token value="93" mode="1D">e^</token>
-	<token value="94" mode="1D">sin </token>
-	<token value="95" mode="1D">cos </token>
-	<token value="96" mode="1D">tan </token>
-	<token value="97" mode="1D">sin@^-1@ </token>
-	<token value="98" mode="1D">cos@^-1@ </token>
-	<token value="99" mode="1D">tan@^-1@ </token>
-	<token value="9A" mode="1D">sinh </token>
-	<token value="9B" mode="1D">cosh </token>
-	<token value="9C" mode="1D">tanh </token>
-	<token value="9D" mode="1D">sinh@^-1@ </token>
-	<token value="9E" mode="1D">cosh@^-1@ </token>
-	<token value="9F" mode="1D">tanh@^-1@ </token>
-	<token value="A0">@-@</token>
-	<token value="A1" mode="1D">@root@</token>
-	<token value="A2" mode="00">@plusminus@@root@</token>
-	<token value="A3" mode="1D">abs </token>
-	<token value="A4" mode="15">int </token>
-	<token value="A5" mode="15">ipart </token>
-	<token value="A6" mode="15">fpart </token>
-	<token value="A7" mode="08">real </token>
-	<token value="A8" mode="08">image </token>
-	<token value="A9" mode="08">arg </token>
-	<token value="AA" mode="08">conj </token>
-	<token value="AB" mode="04">det </token>
-	<token value="AC" mode="04">trns </token>
-	<token value="AD" mode="02">not </token>
-	<token value="AE" mode="02">neg </token>
+	<token value="90" program="1D" solver="true">log </token>
+	<token value="91" program="1D" solver="true">ln </token>
+	<token value="92" program="1D" solver="true">@10@^</token>
+	<token value="93" program="1D" solver="true">e^</token>
+	<token value="94" program="1D" solver="true">sin </token>
+	<token value="95" program="1D" solver="true">cos </token>
+	<token value="96" program="1D" solver="true">tan </token>
+	<token value="97" program="1D" solver="true">sin@^-1@ </token>
+	<token value="98" program="1D" solver="true">cos@^-1@ </token>
+	<token value="99" program="1D" solver="true">tan@^-1@ </token>
+	<token value="9A" program="1D" solver="true">sinh </token>
+	<token value="9B" program="1D" solver="true">cosh </token>
+	<token value="9C" program="1D" solver="true">tanh </token>
+	<token value="9D" program="1D" solver="true">sinh@^-1@ </token>
+	<token value="9E" program="1D" solver="true">cosh@^-1@ </token>
+	<token value="9F" program="1D" solver="true">tanh@^-1@ </token>
+	<token value="A0" solver="true">@-@</token>
+	<token value="A1" program="1D" solver="true">@root@</token>
+	<token value="A2" program="00">@plusminus@@root@</token>
+	<token value="A3" program="1D" solver="true">abs </token>
+	<token value="A4" program="15">int </token>
+	<token value="A5" program="15">ipart </token>
+	<token value="A6" program="15">fpart </token>
+	<token value="A7" program="08">real </token>
+	<token value="A8" program="08">image </token>
+	<token value="A9" program="08">arg </token>
+	<token value="AA" program="08">conj </token>
+	<token value="AB" program="04">det </token>
+	<token value="AC" program="04">trns </token>
+	<token value="AD" program="02">not </token>
+	<token value="AE" program="02">neg </token>
 	<!-- <token value="AF"></token> -->
 	<token value="B0" enabled="disabled"><![CDATA[ ]]></token>
-	<token value="B1">@frac@</token>
-	<token value="B2">*</token>
-	<token value="B3">/</token>
-	<token value="B4">+</token>
-	<token value="B5">-</token>
-	<token value="B6" mode="02">and </token>
-	<token value="B7" mode="02">or </token>
-	<token value="B8" mode="02">xor </token>
-	<token value="B9" mode="02">xnor </token>
-	<token value="BA">)</token>
-	<token value="BB">(</token>
+	<token value="B1" solver="true">@frac@</token>
+	<token value="B2" solver="true">*</token>
+	<token value="B3" solver="true">/</token>
+	<token value="B4" solver="true">+</token>
+	<token value="B5" solver="true">-</token>
+	<token value="B6" program="02">and </token>
+	<token value="B7" program="02">or </token>
+	<token value="B8" program="02">xor </token>
+	<token value="B9" program="02">xnor </token>
+	<token value="BA" solver="true">)</token>
+	<token value="BB" solver="true">(</token>
 	<token value="BC" enabled="disabled"><![CDATA[ ]]></token>
-	<token value="BD" mode="14">]</token>
+	<token value="BD" program="14">]</token>
 	<token value="BE">,</token>
-	<token value="BF" mode="14">[</token>
+	<token value="BF" program="14">[</token>
 	<token value="C0">&gt;</token>
 	<token value="C1">&gt;=</token>
 	<token value="C2">&lt;</token>
 	<token value="C3">&lt;=</token>
 	<token value="C4">@not_=@</token>
-	<token value="C5">=</token>
+	<token value="C5" solver="true">=</token>
 	<token value="C6">@inv_=@</token>
-	<token value="C7" mode="00">@sto@</token>
-	<token value="C8" mode="11">x'</token>
-	<token value="C9" mode="11">y'</token>
-	<token value="CA" mode="02">@-&gt;@hex</token>
-	<token value="CB" mode="02">@-&gt;@dec</token>
-	<token value="CC" mode="02">@-&gt;@oct</token>
-	<token value="CD" mode="02">@-&gt;@bin</token>
-	<token value="CE" mode="01">@-&gt;@xy</token>
-	<token value="CF" mode="01">@-&gt;@r@theta@</token>
-	<token value="D0" mode="11">Zoom </token>
-	<token value="D1" mode="11">Range </token>
-	<token value="D2" mode="11">Line </token>
-	<token value="D3" mode="11">Plot </token>
-	<token value="D4" mode="01">Graph </token>
-	<token value="D5" mode="11">Auto </token>
-	<token value="D6" mode="01">Fill </token>
-	<token value="D7" mode="01">DotGraph </token>
+	<token value="C7" program="00">@sto@</token>
+	<token value="C8" program="11">x'</token>
+	<token value="C9" program="11">y'</token>
+	<token value="CA" program="02">@-&gt;@hex</token>
+	<token value="CB" program="02">@-&gt;@dec</token>
+	<token value="CC" program="02">@-&gt;@oct</token>
+	<token value="CD" program="02">@-&gt;@bin</token>
+	<token value="CE" program="01">@-&gt;@xy</token>
+	<token value="CF" program="01">@-&gt;@r@theta@</token>
+	<token value="D0" program="11">Zoom </token>
+	<token value="D1" program="11">Range </token>
+	<token value="D2" program="11">Line </token>
+	<token value="D3" program="11">Plot </token>
+	<token value="D4" program="01">Graph </token>
+	<token value="D5" program="11">Auto </token>
+	<token value="D6" program="01">Fill </token>
+	<token value="D7" program="01">DotGraph </token>
 	<!-- <token value="D8"></token> -->
 	<!-- <token value="D9"></token> -->
-	<token value="DA" mode="10">G(HIST) </token>
-	<token value="DB" mode="10">G(B.L.) </token>
-	<token value="DC" mode="10">G(C.F.) </token>
-	<token value="DD" mode="10">G(N.D.) </token>
-	<token value="DE" mode="10">G(S.D.) </token>
-	<token value="DF" mode="10">G(B.C.) </token>
-	<token value="E0" mode="10">G(line) </token>
-	<token value="E1" mode="10">G(exp) </token>
-	<token value="E2" mode="10">G(ln) </token>
-	<token value="E3" mode="10">G(log) </token>
-	<token value="E4" mode="10">G(pow) </token>
-	<token value="E5" mode="10">G(inv) </token>
-	<token value="E6" mode="10">Stat X </token>
-	<token value="E7" mode="10">Stat XW </token>
-	<token value="E8" mode="10">Stat XY </token>
-	<token value="E9" mode="10">Stat XYW </token>
+	<token value="DA" program="10">G(HIST) </token>
+	<token value="DB" program="10">G(B.L.) </token>
+	<token value="DC" program="10">G(C.F.) </token>
+	<token value="DD" program="10">G(N.D.) </token>
+	<token value="DE" program="10">G(S.D.) </token>
+	<token value="DF" program="10">G(B.C.) </token>
+	<token value="E0" program="10">G(line) </token>
+	<token value="E1" program="10">G(exp) </token>
+	<token value="E2" program="10">G(ln) </token>
+	<token value="E3" program="10">G(log) </token>
+	<token value="E4" program="10">G(pow) </token>
+	<token value="E5" program="10">G(inv) </token>
+	<token value="E6" program="10">Stat X </token>
+	<token value="E7" program="10">Stat XW </token>
+	<token value="E8" program="10">Stat XY </token>
+	<token value="E9" program="10">Stat XYW </token>
 	<token value="EA">ClrT </token>
 	<token value="EB">ClrG </token>
 	<token value="EC">DispT </token>
@@ -252,8 +252,8 @@
 	<token value="F9">If </token>
 	<!-- <token value="FA"></token> -->
 	<!-- <token value="FB"></token> -->
-	<token value="FC" mode="10">Data </token>
+	<token value="FC" program="10">Data </token>
 	<!-- <token value="FD"></token> -->
 	<token value="FE">End </token>
-	<token value="FF" mode="00">end </token>
+	<token value="FF" program="00" solver="true">end </token>
 </tokens>
